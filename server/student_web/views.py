@@ -96,6 +96,7 @@ def dashboard(request, identity):
     bands, custom = _bands_of(profile)
     workspace['standing'] = class_standing_view(workspace['summary']['gpa'], bands, custom, workspace['policy'])
     workspace['command'] = data.command_centre(workspace, today)
+    workspace['home'] = data.home_view(workspace, today, now)  # UniCommand 2.0 Home: same records, no new reads
     # The Command Centre's trend card: the same chart as the GPA page, from the summary already read.
     workspace['trend_chart'] = charts.semester_chart(workspace['summary'], workspace['policy'].maximum)
     names = dict(forms.AI_TOOL_CHOICES)
@@ -503,7 +504,8 @@ def assignment_status(request, identity, identifier):
     except services.RecordConflict:
         return error_page(request, 'Assignment changed', 'Another tab updated this assignment. Reload the list before changing its status.', 409)
     messages.success(request, 'Assignment status updated.')
-    return redirect('student_web:assignment-list')
+    # "Mark as done" on Home sends back=home, so the student lands back on Home (a fixed name, never a URL).
+    return redirect('student_web:dashboard' if form.cleaned_data['back'] == 'home' else 'student_web:assignment-list')
 
 
 @protected()

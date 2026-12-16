@@ -318,6 +318,8 @@ class DisplayForm(StrictForm):
 class StatusForm(StrictForm):
     version = forms.IntegerField(min_value=1, max_value=2**63 - 2, widget=forms.HiddenInput())
     completed = forms.ChoiceField(choices=[('true', 'Complete'), ('false', 'Pending')])
+    # Home's "Mark as done" sends back=home to return there; only this one fixed value is accepted.
+    back = forms.ChoiceField(choices=[('home', 'Home')], required=False, widget=forms.HiddenInput())
 
 
 class PageForm(StrictForm):

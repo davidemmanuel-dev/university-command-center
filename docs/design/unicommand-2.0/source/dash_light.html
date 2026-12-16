@@ -1,0 +1,118 @@
+<!doctype html><html><head><meta charset="utf-8"><style>:root{--bg:#F5F7F6;--surface:#FFFFFF;--raised:#F0F3F1;--ink:#101C18;--ink2:#3E4C47;--muted:#66756F;--line:#E2E8E5;--line2:#CCD6D1;
+--brand:#0B4D3B;--brand-ink:#FFFFFF;--accent:#047857;--accent-soft:#E2F3EB;--progress:#10B981;--focus:#047857;
+--danger:#B42318;--danger-soft:#FDECEA;--warn:#9A5B00;--warn-soft:#FDF1DC;--info:#1D4ED8;--info-soft:#E7EEFD;
+--c1:#2563EB;--c2:#7C3AED;--c3:#0E9F8E;--c4:#D97706;--c5:#DB2777;--c6:#4D7C0F;--c7:#0E7490;--c8:#B45309;--shadow:0 1px 2px rgba(16,28,24,.05),0 1px 1px rgba(16,28,24,.03)}*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+.logo{width:28px;height:28px;display:block}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.ch{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+.ch h2{font-size:14.5px;font-weight:650;letter-spacing:-.005em}.ch .m{font-size:12.5px;color:var(--muted)}.ch a{font-size:12.5px;color:var(--accent);font-weight:600}
+.lbl{font-size:12px;color:var(--muted);font-weight:500}
+.btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;border-radius:8px;font-weight:600;font-size:13px;border:1px solid transparent;white-space:nowrap}
+.btn.p{background:var(--brand);color:var(--brand-ink)}.btn.s{background:var(--surface);color:var(--ink);border-color:var(--line2)}.btn.g{color:var(--ink2)}
+.kbd{font-size:11px;color:var(--muted);border:1px solid var(--line2);border-radius:5px;padding:0 5px}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.t-red{background:var(--danger-soft);color:var(--danger)}.t-warn{background:var(--warn-soft);color:var(--warn)}.t-ok{background:var(--accent-soft);color:var(--accent)}.t-info{background:var(--info-soft);color:var(--info)}.t-n{background:var(--raised);color:var(--muted)}
+.cdot{display:inline-block;width:8px;height:8px;border-radius:3px;background:var(--c);flex:none}
+.sample{position:fixed;right:14px;top:12px;font-size:11px;font-weight:600;color:var(--warn);background:var(--warn-soft);border-radius:999px;padding:3px 10px}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+.side{background:var(--surface);border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:6px;position:relative}
+.brand{display:flex;gap:9px;align-items:center;padding:4px 8px 10px}.brand b{font-size:15.5px;font-weight:750}
+.search{display:flex;justify-content:space-between;align-items:center;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--raised);padding:0 10px;color:var(--muted);font:inherit;font-size:12.5px;margin-bottom:8px}
+.side nav{display:grid;gap:1px}.side nav a{display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:8px;color:var(--ink2);font-weight:550;font-size:13.5px}
+.side nav a.on{background:var(--accent-soft);color:var(--ink);font-weight:650}
+.ni{width:16px;height:16px;border-radius:5px;border:1.7px solid currentColor;opacity:.7}.side nav a.on .ni{opacity:1;border-color:var(--accent)}
+.grp{font-size:11.5px;color:var(--muted);font-weight:600;padding:14px 10px 4px}
+.courses a{height:30px!important;font-size:13px!important}
+.foot{margin-top:auto;display:grid;gap:8px}.pro{display:flex;justify-content:space-between;align-items:center;padding:9px 10px;border-radius:8px;border:1px dashed var(--line2);font-weight:600;font-size:13px}
+.me{display:flex;gap:10px;align-items:center;padding:8px 6px;border-top:1px solid var(--line)}
+.av{width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700;font-size:12.5px}
+.me b{display:block;font-size:13px}.me small{font-size:11.5px;color:var(--muted)}.gear{margin-left:auto;color:var(--muted)}
+main{padding:22px 30px 34px;display:grid;gap:16px;align-content:start;max-width:1260px}
+.pagehead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
+.pagehead h1{font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.2}.pagehead p{color:var(--muted);font-size:13.5px;margin-top:2px}
+.pagehead .acts{display:flex;gap:8px}
+
+.top{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px}
+.next{padding:20px 22px;display:flex;flex-direction:column;gap:10px;background:var(--brand);border-color:var(--brand);color:#fff}
+.next .lbl{color:#A7DCC6}.next h2{font-size:21px;font-weight:700;letter-spacing:-.015em;line-height:1.3}
+.next p{color:#CFEADF;font-size:13.5px}.next .btn.p{background:#fff;color:#0B4D3B}.next .btn.s{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+.then{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}.then span{font-size:12.5px;background:rgba(255,255,255,.1);border-radius:7px;padding:5px 9px;color:#E1F3EA}
+.perf{padding:16px 18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center}
+.gw{position:relative;width:170px}.gw .v{position:absolute;left:0;right:0;top:44px;text-align:center}.gw .v b{display:block;font-size:34px;font-weight:750;letter-spacing:-.03em;line-height:1}.gw .v small{font-size:11.5px;color:var(--muted)}
+.perf .std b{font-size:15px}.perf .std p{font-size:12.5px;color:var(--muted);margin-top:2px}
+.perf .need{grid-column:1/-1;margin-top:8px;padding:9px 12px;border-radius:9px;background:var(--accent-soft);color:var(--accent);font-size:12.5px}
+.mid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:16px}
+.list{list-style:none}.list li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 18px;border-top:1px solid var(--line)}.list li:first-child{border-top:0}
+.list b{display:block;font-size:13.5px;font-weight:600}.list small{font-size:12px;color:var(--muted)}.list time{font-size:12.5px;font-weight:650;color:var(--ink2);width:42px}
+.bar{width:3px;align-self:stretch;border-radius:2px;background:var(--c)}
+.prog{padding:16px 18px;display:grid;gap:12px}.pr{display:grid;gap:5px}.pr div{display:flex;justify-content:space-between;font-size:12.5px}.pr div b{font-weight:600}
+.track{height:7px;border-radius:999px;background:var(--raised);overflow:hidden}.track i{display:block;height:100%;border-radius:999px;background:var(--c,var(--progress))}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line)}
+.day{background:var(--surface);padding:10px 10px 12px;min-height:118px;display:flex;flex-direction:column;gap:5px}
+.day p{font-size:12px;color:var(--muted)}.day p b{color:var(--ink);font-weight:650}.day.today{background:var(--accent-soft)}.day.today p b{color:var(--accent)}
+.ev{font-size:11.5px;line-height:1.3;padding:5px 7px;border-radius:6px;background:var(--raised);border-left:3px solid var(--c);color:var(--ink2)}.ev b{display:block;color:var(--ink);font-weight:600}
+.ev.due{background:transparent;border:1px dashed var(--c);border-left:3px solid var(--c)}.ev.late{background:var(--danger-soft);border-left-color:var(--danger)}
+.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:14px 18px}
+.tool{display:flex;gap:10px;align-items:center;padding:11px 12px;border-radius:10px;border:1px solid var(--line)}.tool i{width:30px;height:30px;border-radius:8px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-style:normal;font-weight:750;font-size:13px}
+.tool b{display:block;font-size:13px}.tool small{font-size:11.5px;color:var(--muted)}
+</style></head><body><div class="app"><aside class="side"><div class="brand"><svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <rect width="32" height="32" rx="8" fill="#059669"/>
+  <rect x="1.5" y="1.5" width="29" height="29" rx="6.5" fill="#064E3B"/>
+  <path d="M16 5.75 25.75 9.5 16 13.25 6.25 9.5z" fill="#34D399"/>
+  <path d="M25 9.75v4.5" fill="none" stroke="#34D399" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M6.75 16.75v4a3 3 0 0 0 6 0v-4M21.1 17.85a3.3 3.3 0 1 0 0 4.65" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M23.75 24.6h2.75" fill="none" stroke="#34D399" stroke-width="2.4" stroke-linecap="round"/>
+</svg>
+<b>UniCommand</b></div>
+<button class="search"><span>Search notes, courses…</span><span class="kbd">Ctrl K</span></button>
+<nav><a class="on"><span class="ni"></span>Home</a><a class=""><span class="ni"></span>Results</a><a class=""><span class="ni"></span>Courses</a><a class=""><span class="ni"></span>Planner</a><a class=""><span class="ni"></span>Study</a></nav>
+<p class="grp">Courses this semester</p>
+<nav class="courses"><a><span class="cdot" style="--c:var(--c1)"></span>CSC 201</a><a><span class="cdot" style="--c:var(--c2)"></span>MTH 202</a><a><span class="cdot" style="--c:var(--c3)"></span>CSC 205</a><a><span class="cdot" style="--c:var(--c4)"></span>GST 211</a><a><span class="cdot" style="--c:var(--c5)"></span>STA 201</a></nav>
+<div class="foot"><a class="pro">UniCommand Pro <span class="tag t-ok">Soon</span></a><div class="me"><span class="av">T</span><div><b>Tolu A.</b><small>200 Level · CSC</small></div><span class="gear">⚙</span></div></div></aside>
+<main><div class="pagehead"><div><h1>Good morning, Tolu</h1><p>Wednesday 16 December · Second semester, week 9 · Exams in 23 days</p></div>
+<div class="acts"><a class="btn s">+ Course</a><a class="btn p">+ Assignment</a></div></div>
+<div class="top">
+<section class="card next"><p class="lbl">YOUR NEXT STEP</p><h2>Submit Lab report 3 for CSC 201. It was due on Monday.</h2>
+<p>Late work often still counts. Mark it done once you hand it in, and your progress updates everywhere.</p>
+<div style="display:flex;gap:8px"><a class="btn p">Mark as done</a><a class="btn s">Open assignment</a><a class="btn s" style="border:0;color:#CFEADF">Snooze until tonight</a></div>
+<div class="then"><span>Then · Problem set 5, MTH 202 · due tomorrow</span><span>Then · Revise binary trees (study plan)</span></div></section>
+<section class="card"><div class="ch"><h2>Academic standing</h2><a>Results →</a></div>
+<div class="perf"><div class="gw"><svg viewBox="0 0 170 93.0" width="170" height="93.0" aria-hidden="true">
+<path d="M12.0 85.0 A73.0 73.0 0 0 1 158.0 85.0" fill="none" stroke="var(--raised)" stroke-width="12" stroke-linecap="round"/>
+<path d="M12.0 85.0 A73.0 73.0 0 0 1 156.4 70.0" fill="none" stroke="var(--progress)" stroke-width="12" stroke-linecap="round"/>
+<line x1="163.0" y1="59.7" x2="145.9" y2="65.2" stroke="var(--ink)" stroke-width="2"/></svg><div class="v"><b>4.67</b><small>CGPA / 5.00</small></div></div>
+<div class="std"><span class="tag t-ok">First Class</span><p style="margin-top:8px"><b style="color:var(--ink)">+0.17</b> above the 4.50 line</p><div style="margin-top:8px;display:flex;align-items:center;gap:8px"><svg viewBox="0 0 110 34" width="110" height="34" aria-hidden="true"><line x1="0" x2="110" y1="17.0" y2="17.0" stroke="var(--line2)" stroke-dasharray="3 4"/>
+<path d="M6.0 15.4 L55.0 11.8 L104.0 10.8" fill="none" stroke="var(--progress)" stroke-width="2.5" stroke-linejoin="round"/><circle cx="6.0" cy="15.4" r="3.5" fill="var(--surface)" stroke="var(--progress)" stroke-width="2"/><circle cx="55.0" cy="11.8" r="3.5" fill="var(--surface)" stroke="var(--progress)" stroke-width="2"/><circle cx="104.0" cy="10.8" r="3.5" fill="var(--surface)" stroke="var(--progress)" stroke-width="2"/></svg><small class="lbl">3 semesters</small></div></div>
+<p class="need"><b>Keep a semester GPA of 3.92+</b> across this semester's 14 units to stay First Class.</p></div></section>
+</div>
+<div class="mid">
+<section class="card"><div class="ch"><h2>Today</h2><span class="m">2 classes</span></div><ul class="list">
+<li><span class="bar" style="--c:var(--c1)"></span><div><b>CSC 201 · Lecture</b><small>08:00–10:00 · LT2</small></div><span class="tag t-ok">Now</span></li>
+<li><span class="bar" style="--c:var(--c2)"></span><div><b>MTH 202 · Tutorial</b><small>14:00–15:00 · Room B12</small></div><span class="tag t-n">In 5 h</span></li>
+<li><span class="bar" style="--c:var(--accent)"></span><div><b>Study: binary trees</b><small>Evening · CSC 201 plan</small></div><span class="tag t-n">Planned</span></li></ul></section>
+<section class="card"><div class="ch"><h2>Upcoming assignments</h2><a>All →</a></div><ul class="list">
+<li><span class="bar" style="--c:var(--danger)"></span><div><b>Lab report 3</b><small>CSC 201 · was due Mon 14</small></div><span class="tag t-red">2 days late</span></li>
+<li><span class="bar" style="--c:var(--c2)"></span><div><b>Problem set 5</b><small>MTH 202 · Thu 17 · High priority</small></div><span class="tag t-warn">Tomorrow</span></li>
+<li><span class="bar" style="--c:var(--c4)"></span><div><b>Reading summary</b><small>GST 211 · Sat 19</small></div><span class="tag t-n">3 days</span></li></ul></section>
+<section class="card"><div class="ch"><h2>Study progress</h2><a>Study plans →</a></div><div class="prog">
+<div class="pr"><div><b>Exam revision plan</b><span>9 / 21 topics</span></div><div class="track"><i style="width:43%"></i></div></div>
+<div class="pr" style="--c:var(--c1)"><div><b><span class="cdot" style="--c:var(--c1)"></span> CSC 201</b><span>5 / 8</span></div><div class="track"><i style="width:62%"></i></div></div>
+<div class="pr" style="--c:var(--c2)"><div><b><span class="cdot" style="--c:var(--c2)"></span> MTH 202</b><span>3 / 7</span></div><div class="track"><i style="width:43%"></i></div></div>
+<div class="pr" style="--c:var(--c3)"><div><b><span class="cdot" style="--c:var(--c3)"></span> CSC 205</b><span>1 / 6</span></div><div class="track"><i style="width:17%"></i></div></div></div></section>
+</div>
+<section class="card"><div class="ch"><h2>This week</h2><span class="m"><span class="tag t-red">1 late</span> <span class="tag t-warn">2 due</span> <span class="tag t-n">6 classes</span></span></div>
+<div class="week">
+<div class="day"><p><b>Mon</b> 14</p><div class="ev" style="--c:var(--c1)"><b>CSC 201</b>08:00 Lecture</div></div>
+<div class="day"><p><b>Tue</b> 15</p><div class="ev" style="--c:var(--c2)"><b>MTH 202</b>14:00 Tutorial</div><div class="ev late" style="--c:var(--danger)"><b>Lab report 3</b>Overdue</div></div>
+<div class="day today"><p><b>Wed</b> 16 · Today</p><div class="ev" style="--c:var(--c1)"><b>CSC 201</b>08:00 Lecture</div><div class="ev" style="--c:var(--c2)"><b>MTH 202</b>14:00 Tutorial</div></div>
+<div class="day"><p><b>Thu</b> 17</p><div class="ev due" style="--c:var(--c2)"><b>Problem set 5</b>Due 23:59</div></div>
+<div class="day"><p><b>Fri</b> 18</p><div class="ev" style="--c:var(--c3)"><b>CSC 205</b>10:00 Lecture</div></div>
+<div class="day"><p><b>Sat</b> 19</p><div class="ev due" style="--c:var(--c4)"><b>Reading summary</b>Due 12:00</div></div>
+<div class="day"><p><b>Sun</b> 20</p></div></div></section>
+<section class="card"><div class="ch"><h2>Study centre</h2><span class="m">6 of 10 AI requests left today</span></div><div class="tools">
+<div class="tool"><i>Q</i><div><b>Quiz</b><small>5–20 questions, Easy to Exam</small></div></div>
+<div class="tool"><i>F</i><div><b>Flashcards</b><small>From your notes</small></div></div>
+<div class="tool"><i>S</i><div><b>Summary</b><small>Key points, no outside facts</small></div></div>
+<div class="tool"><i>M</i><div><b>Mistake bank</b><small>14 questions to retry</small></div></div></div></section>
+</main></div><span class="sample">Sample data</span></body></html>

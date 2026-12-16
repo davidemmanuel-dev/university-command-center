@@ -1,0 +1,84 @@
+/* UniCommand 2.0 Home (docs/design/unicommand-2.0): next step first, standing, today, upcoming, the next
+   seven days, study progress and the study centre. Uses only the shared colour tokens, so dark mode comes
+   from theme-dark.css. Phones get one column with no sideways scrolling. */
+.home{--home-next-bg:#0E3B31;--home-next-line:rgb(255 255 255 / 22%);--home-next-label:#A7F3D0;display:grid;gap:16px;margin:0 0 24px}
+/* enhance.css turns every main-content link into a pill; Home's links stay plain text links. */
+.main-content .home a:not(.button){display:inline;min-height:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;transform:none;font-weight:600}
+.home-card{background:var(--color-surface);border:1px solid var(--color-border-subtle);border-radius:14px;padding:18px 20px;min-width:0;box-shadow:0 1px 2px var(--color-shadow)}
+.home-card h3{margin:0;font-size:.95rem;font-weight:650}
+.home-top{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+.home-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.home-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:12px;font-size:.8rem;color:var(--color-text-muted)}
+.home-head a{font-weight:600;font-size:.8rem;white-space:nowrap}
+.home-next{background:var(--home-next-bg);border-color:var(--home-next-bg);color:#FFFFFF}
+.home-next h3{font-size:1.35rem;line-height:1.3;font-weight:700;margin:4px 0 6px}
+.home-eyebrow{margin:0;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--home-next-label)}
+.home-next.is-late .home-eyebrow::after{content:" · late"}
+.home-detail{margin:0 0 14px;opacity:.92}
+.home-actions{display:flex;flex-wrap:wrap;gap:8px}
+.home-actions form{margin:0}
+.home-next .button{min-height:40px}
+.home-next .button:not(.secondary){background:#FFFFFF;border-color:#FFFFFF;color:#0E3B31}
+.home-next .button.secondary{background:transparent;border-color:var(--home-next-line);color:#FFFFFF}
+.home-next :focus-visible{outline:3px solid #FFFFFF;outline-offset:2px}
+.home-then{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:0}
+.main-content .home .home-then a{display:inline-block;background:none;min-height:0;padding:4px 10px;border:1px solid var(--home-next-line);border-radius:999px;color:#FFFFFF;font-size:.8rem;text-decoration:none}
+.main-content .home .home-then a:hover{text-decoration:underline}
+.home-gauge{display:flex;align-items:center;gap:12px}
+.home-gauge svg{width:132px;flex:0 0 132px}
+.home-gauge path{fill:none;stroke-width:10;stroke-linecap:round}
+.home-gauge-track{stroke:var(--color-surface-raised)}
+.home-gauge-fill{stroke:var(--color-primary)}
+.home-cgpa{margin:0;display:grid}
+.home-cgpa strong{font-size:2rem;line-height:1;font-weight:750;font-variant-numeric:tabular-nums}
+.home-cgpa span,.home-note,.home-empty,.home-list span,.home-bars p span:last-child{font-size:.8rem;color:var(--color-text-muted)}
+.home-chip,.home-pill,.home-chiplet{display:inline-block;border-radius:999px;font-size:.72rem;font-weight:600;padding:2px 9px;background:var(--color-info-bg);color:var(--color-info-text);white-space:nowrap}
+.home-chip{margin:8px 0 0;background:var(--color-success-bg);color:var(--color-success-text)}
+.home-target{margin:10px 0 0;padding:8px 10px;border-radius:8px;background:var(--color-success-bg);color:var(--color-success-text);font-size:.85rem}
+.home-target a{color:inherit}
+.home-pill.is-ok{background:var(--color-success-bg);color:var(--color-success-text)}
+.home-pill.is-soon{background:var(--color-warning-bg);color:var(--color-warning-text)}
+.home-pill.is-late{background:var(--color-error-bg);color:var(--color-error-text)}
+.home-pill.is-muted{background:var(--color-surface-raised);color:var(--color-text-muted)}
+.home-late{margin:0 0 8px}
+.main-content .home .home-late a{display:inline-block;background:var(--color-error-bg);color:var(--color-error-text);border-radius:999px;padding:2px 9px;min-height:0;border:0;font-size:.75rem;font-weight:600}
+.home-list{list-style:none;margin:0;padding:0}
+.home-list li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0 8px 10px;border-left:3px solid var(--color-primary);margin-bottom:6px}
+.home-list li.is-done{border-left-color:var(--color-border-subtle)}
+.home-list li.is-done strong{color:var(--color-text-muted)}
+.home-list div{display:grid;min-width:0}
+.home-list strong{font-size:.875rem;font-weight:600}
+.home-list a{color:var(--color-text);text-decoration:none}
+.home-list a:hover,.home-list a:focus-visible{text-decoration:underline}
+.home-bars{list-style:none;margin:0 0 8px;padding:0}
+.home-bars li{margin-bottom:10px}
+.home-bars p{display:flex;justify-content:space-between;margin:0 0 4px;font-size:.85rem}
+.home-bars meter{width:100%;height:8px}
+.home-note,.home-empty{margin:6px 0}
+.home-days{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--color-border-subtle);border-radius:10px;overflow:hidden}
+.home-days li{padding:8px;display:grid;align-content:start;gap:6px;min-height:84px;border-left:1px solid var(--color-border-subtle);min-width:0}
+.home-days li:first-child{border-left:0}
+.home-days li.is-today{background:var(--color-active-bg)}
+.home-days p{margin:0;font-size:.78rem;font-weight:600}
+.home-chiplet{white-space:normal;border-radius:6px;font-weight:500;text-decoration:none}
+.home-chiplet.is-due{background:var(--color-warning-bg);color:var(--color-warning-text)}
+.home-free{font-size:.75rem;color:var(--color-text-muted)}
+.home-tools{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.main-content .home .home-tools a{display:grid;justify-content:stretch;justify-items:start;gap:2px;min-height:0;background:var(--color-surface);font-weight:400;padding:12px 14px;border:1px solid var(--color-border-subtle);border-radius:10px;color:var(--color-text);text-decoration:none}
+.main-content .home .home-tools a:hover,.main-content .home .home-tools a:focus-visible{border-color:var(--color-primary)}
+.home-tools span{font-size:.78rem;color:var(--color-text-muted)}
+.home-more{font-family:var(--font-ui);margin:8px 0 0;font-size:1rem;color:var(--color-text-muted)}
+/* Calm by default (design principle 5): XP and levels stay, but smaller and quieter. */
+.dashboard .cc-level,.dashboard .cc-xp{font-size:.8rem}
+.dashboard .cc-xp-bar{height:4px}
+.dashboard .cc-xp-pill{font-size:.7rem}
+@media (max-width:960px){.home-top,.home-row{grid-template-columns:minmax(0,1fr)}.home-tools{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){
+  .home-days{grid-template-columns:minmax(0,1fr)}
+  .home-days li{border-left:0;border-top:1px solid var(--color-border-subtle);min-height:0;grid-template-columns:5.5rem minmax(0,1fr);align-items:start}
+  .home-days li:first-child{border-top:0}
+  .home-days li>*:not(p){grid-column:2}
+  .home-tools{grid-template-columns:minmax(0,1fr)}
+  .home-next h3{font-size:1.15rem}
+}
+@media (prefers-reduced-motion:reduce){.home *{transition:none}}

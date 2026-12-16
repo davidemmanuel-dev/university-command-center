@@ -6,7 +6,7 @@ querysets or use the migration connection. Mutations remain in academics.service
 from dataclasses import dataclass
 from datetime import timedelta
 from django.core.paginator import Paginator, EmptyPage
-from django.db.models import Count, Q
+from django.db.models import Count, F, Q
 from .models import (ProWaitlist, ProfilePhoto, Assignment, ClassSession, Course, StudyPlan, StudyTopic, MaterialFile, Semester, StudentProfile, StudyAiRequest, StudyAiResult,
                      StudyMaterial, QuizMistake, DailyTask, MAX_MISTAKES_PER_STUDENT, MAX_DAILY_TASKS, DAILY_TASK_KEEP_DAYS)
 from .ownership import database_alias, student_transaction
@@ -170,6 +170,27 @@ def _classes(owner, weekday=None):
 
 
 MAX_PLANS = 100
+
+
+MAX_COURSE_PAGE_ROWS = 200  # assignments, materials and study topics shown on one course page
+
+
+def course_page(identity, identifier):
+    """One course with its semester, assignments, study materials and study topics, for the course page
+    (UniCommand 2.0), in one verified read. RecordNotFound for another student's or an unknown course."""
+    with student_transaction(identity):
+        owner = identity.student_id
+        try:
+            course = _records(Course, owner).select_related('semester').get(pk=record_id(identifier))
+        except Course.DoesNotExist:
+            raise RecordNotFound() from None
+        assignments = list(_records(Assignment, owner).filter(course_id=course.pk)
+                           .order_by('completed', 'due_date', 'id')[:MAX_COURSE_PAGE_ROWS])
+        materials = list(_records(StudyMaterial, owner).filter(course_id=course.pk)
+                         .order_by(F('week').asc(nulls_last=True), 'created_at', 'id')[:MAX_COURSE_PAGE_ROWS])
+        topics = list(_records(StudyTopic, owner).filter(plan__course_id=course.pk).select_related('plan')
+                      .order_by('plan__exam_date', 'plan_id', 'planned_date', 'position', 'id')[:MAX_COURSE_PAGE_ROWS])
+        return course, assignments, materials, topics
 
 
 def study_plans(identity):

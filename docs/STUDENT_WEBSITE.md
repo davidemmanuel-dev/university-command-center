@@ -1112,3 +1112,30 @@ Rules kept:
   History and the working from the CGPA calculator (the same assertions); the browser fixtures build the
   Statement with `statement_context`, and the phone check for the working and scale tables uses the
   calculator page. New: `web_tests/test_results_hub.py`.
+
+## Course colours and the course page (UniCommand 2.0, phase 3)
+
+Owner-approved design in `docs/design/unicommand-2.0/` (phase 3). Three new, optional fields
+(`academics.0039_course_page`; Supabase files `0032_schema.sql` and `0033_security.sql`):
+
+| Field | Meaning | Runtime may update |
+|---|---|---|
+| `academics_course.colour` | 1–8 (blue, violet, teal, amber, pink, olive, cyan, orange), or empty for **Automatic** | yes |
+| `academics_course.notes` | the student's own notes on the course, up to 2,000 characters (database default `''`) | yes |
+| `academics_studymaterial.week` | the teaching week a file belongs to, 1–30, or empty | yes |
+
+Adding the columns changes no existing value: every existing course is Automatic with no notes, and every
+existing material has no week. `notes` keeps a database default so older website code still saves courses
+during a rollout. Automatic colours come from the course's own id (`templatetags/course_tags.colour_of`),
+so they never change and are never saved. The colours (light, and softened in `theme-dark.css`) are in
+`courses.css`; colour only says which course, never anything on its own.
+
+The **course page** (`/courses/<id>/`, owner-only, 404 for anyone else) shows the course, its progress
+(assignments done, study topics done), notes (a small form with the record version; another tab's change
+answers 409), materials grouped by week (no week last), study topics from the course's study plans (six per
+plan, then "more in the plan") and assignments (late, today, upcoming, done). "Add material" opens the upload
+form with that course chosen (`?course=<id>`, only one of the student's own courses). The courses list links
+to it ("Open") and shows the colour dot; the Statement of result shows it too.
+
+Colour, notes and week are in Download my data and named in the privacy notice (Last updated 16 December 2026).
+Tests: `web_tests/test_course_page.py`.

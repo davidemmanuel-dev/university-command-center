@@ -76,3 +76,5 @@ body:has(.command-centre) { --canvas:#111111; --color-canvas:#111111; }
 /* Home's next-step card: charcoal with a green label (UniCommand 2.0 dark mode), not dark green. */
 .home { --home-next-bg:#1F1F1F; --home-next-line:#3D3D3D; --home-next-label:#4CC38A; }
 .home-next { border-color:#2E2E2E; }
+/* Course colours in the dark (UniCommand 2.0): the softened set from the design. */
+:root { --course-1:#6C95EE; --course-2:#9C88E8; --course-3:#45B3A4; --course-4:#D7A245; --course-5:#DC739F; --course-6:#8FAE55; --course-7:#55A9C4; --course-8:#DB8A55; }

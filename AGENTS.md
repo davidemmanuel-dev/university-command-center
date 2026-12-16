@@ -235,3 +235,7 @@ Profile page (owner's choice): /profile/ is owner-only. academics_profilephoto k
 owner FK, type/size checks and no runtime UPDATE (replace = delete + insert); photos are checked by
 their bytes and stripped of metadata in academics/photos.py, never served from another student's row, and
 never exported. The bio is one clean line (profile_bio_clean). Change password stays in Settings.
+Course page (UniCommand 2.0, owner's choice): academics_course.colour (1-8 or NULL = automatic, never saved),
+academics_course.notes (<= 2000, db default '') and academics_studymaterial.week (1-30 or NULL) are display
+only; no calculation reads them. Keep them in Download my data and the privacy notice. The course page is
+owner-only through queries.course_page in one signed transaction.

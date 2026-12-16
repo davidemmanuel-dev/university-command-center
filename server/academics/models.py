@@ -48,6 +48,11 @@ class Semester(ValidatedRecord):
         ]
 
 
+COURSE_COLOURS = 8  # course 1-8 in docs/design/unicommand-2.0 (blue, violet, teal, amber, pink, olive, cyan, orange)
+MAX_COURSE_NOTES = 2000
+MAX_WEEK = 30  # teaching weeks a material can be filed under
+
+
 class Course(ValidatedRecord):
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT,
                               related_name="courses")
@@ -59,6 +64,11 @@ class Course(ValidatedRecord):
     credit_units = ExactCreditField(max_digits=11, decimal_places=4, validators=[validate_credits])
     actual_grade = models.CharField(max_length=1, null=True, blank=True,
                                    choices=[(g, g) for g in GRADE_POINTS])
+    # UniCommand 2.0 course page (owner's choice): one of eight course colours (None = automatic) and
+    # the student's own short notes. Both are display only; no calculation reads them.
+    colour = models.PositiveSmallIntegerField(null=True, blank=True)
+    # db_default keeps old website code (which never sends notes) working while the change rolls out.
+    notes = models.CharField(max_length=MAX_COURSE_NOTES, blank=True, default="", db_default="")
     record_version = models.PositiveBigIntegerField(default=1)
 
     def clean_fields(self, exclude=None):
@@ -93,6 +103,8 @@ class Course(ValidatedRecord):
             models.CheckConstraint(condition=models.Q(actual_grade__isnull=True) | models.Q(
                 actual_grade__in=list(GRADE_POINTS)), name="course_grade_valid"),
             models.CheckConstraint(condition=models.Q(record_version__gte=1), name="course_version_positive"),
+            models.CheckConstraint(condition=models.Q(colour__isnull=True) | models.Q(
+                colour__gte=1, colour__lte=COURSE_COLOURS), name="course_colour_range"),
         ]
 
 
@@ -212,6 +224,8 @@ class StudyMaterial(ValidatedRecord):
     original_filename = models.CharField(max_length=255)
     file_type = models.CharField(max_length=3, choices=[("pdf", "PDF"), ("txt", "Text")])
     size_bytes = models.PositiveIntegerField()
+    # UniCommand 2.0 course page: the teaching week the material belongs to (None = not set).
+    week = models.PositiveSmallIntegerField(null=True, blank=True)
     record_version = models.PositiveBigIntegerField(default=1)
 
     def clean(self):
@@ -233,6 +247,8 @@ class StudyMaterial(ValidatedRecord):
                                    name="material_size_range"),
             models.CheckConstraint(condition=models.Q(record_version__gte=1),
                                    name="material_version_positive"),
+            models.CheckConstraint(condition=models.Q(week__isnull=True) | models.Q(week__gte=1, week__lte=MAX_WEEK),
+                                   name="material_week_range"),
         ]
 
 

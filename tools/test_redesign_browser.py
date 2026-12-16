@@ -374,7 +374,11 @@ class RedesignBrowserTests(unittest.TestCase):
                 with self.subTest(scheme=scheme, page=name):
                     page = self.page(name, motion='reduce', scheme=scheme)
                     self.assert_scheme(page, scheme)
-                    links = page.locator('main a:not(.skip-link, .dashboard-attention), .public-nav a')
+                    # Home's card links are plain text links in the approved UniCommand 2.0 mockup
+                    # ("Results →"); they are checked for contrast below instead of the pill shape.
+                    for link in page.locator('.home a:not(.button)').all():
+                        self.assertGreaterEqual(contrast(foundation.FoundationBrowserTests.painted_colors(self, link)), 4.5, link.inner_text())
+                    links = page.locator('main a:not(.skip-link, .dashboard-attention, .home a), .public-nav a')
                     self.assertGreater(links.count(), 0)
                     for index in range(links.count()):
                         link = links.nth(index)

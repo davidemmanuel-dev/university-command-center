@@ -1082,3 +1082,31 @@ next-step card is charcoal with a green label, in `theme-dark.css`). The older d
 below under "More detail" for now, because their tests are part of the preserved history; XP and level
 text are smaller and quieter. Removing the duplicates is a later step that needs the owner's approval
 to update those tests. Tests: `web_tests.test_home`.
+
+### Home matches the mockup (UniCommand 2.0, step 3b)
+
+With the owner's standing approval to finish UniCommand 2.0 (16 December 2026):
+
+- **Page heading**: the greeting replaces the old "Welcome back" banner, with a context line (today's date,
+  today's class count and the soonest exam from a study plan, e.g. "CSC205 exam in 14 days") and the
+  **+ Course** / **+ Assignment** buttons. With no semester or course, the one valid action is shown, as before.
+  The topbar keeps only the section label on Home, so the greeting is not said twice.
+- **Study progress**: for study plans whose exam is still ahead (up to four, soonest first), the topics
+  ticked in each plan and all of them together ("Exam revision"). Without a plan it still shows days
+  studied in the last seven and today's own tasks.
+- **Next 7 days** also lists each day's classes from the weekly timetable (up to three, then "+N more");
+  today's finished classes are dimmed. On phones only today and days with classes or work are shown.
+  The deadline pop-up counts (`ucc-due-soon`) and the pop-ups note moved here.
+- "Then" links name the class and its time ("CSC201 lecture at 15:00") instead of "Next: ...".
+- **Removed repeats** (UI only; no data changes): the overdue banner (the next step says it), the
+  "Actual CGPA" and "Upcoming deadlines" panels, "Today's classes", "Today's study", "Due this week" and the
+  command centre's "Due this week" list. The **Share my CGPA** button moved to the standing card, which
+  keeps the `actual-cgpa-value` id. The command centre (what-if scale, mission, rank, GPA trend, study
+  activity), Get started, study streak, AI results, selected semester and semester performance stay.
+- Reads: the dashboard now reads the whole weekly timetable instead of only today's classes (same one
+  query; today's classes are picked from it), and the study-plan counts come as one more part of the
+  existing checklist UNION, so the dashboard's query budget is unchanged.
+- Home's cards wrap by text size (rem), so at 200% text every card is one full-width column.
+- Tests that checked the removed panels now check the same facts on the Home cards (same values,
+  owner isolation, ordering and accessibility checks); `tools/test_dashboard_browser.py` now renders
+  Home with the real `home_view` and inlines `home.css`.

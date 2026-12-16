@@ -51,7 +51,7 @@ h3{font-weight:700}
 .brand,.public-shell .brand.public-brand{font-size:1.1875rem}
 
 /* Navigation: the current page carries a brass edge. */
-.nav-link.active{box-shadow:inset 3px 0 0 var(--color-brass)}
+.nav-link.active{box-shadow:inset 3px 0 0 var(--color-primary)}
 
 /* Buttons: confident, with a soft emerald lift on the main action. */
 .button{border-radius:var(--radius-control);font-weight:700;letter-spacing:.005em}
@@ -195,7 +195,7 @@ a.user-chip:hover{background:var(--color-surface-raised);text-decoration:none}
   .mobile-nav .drawer nav>a{display:flex;align-items:center;min-height:44px;padding:10px 12px;border-radius:12px;color:#D1FAE5;font-weight:600;text-decoration:none}
   .mobile-nav .drawer nav>a:hover{background:rgb(255 255 255 / 8%);color:#fff}
   .mobile-nav .drawer nav>a[aria-current=page]{background:#34D399;color:#053B2D;font-weight:800}
-  .mobile-nav .drawer nav>a:focus-visible,.drawer button:focus-visible{outline:3px solid #E8B75C;outline-offset:2px}
+  .mobile-nav .drawer nav>a:focus-visible,.drawer button:focus-visible{outline:3px solid #6EE7B7;outline-offset:2px}
   .mobile-nav .drawer nav form{margin-top:12px}
   .mobile-nav .drawer nav button{min-height:44px;padding:9px 16px;border:1px solid rgb(209 250 229 / 40%);border-radius:12px;background:none;color:#ECFDF5;font-weight:700}
   .drawer .drawer-theme{display:block;margin-top:auto;padding-top:14px;border-top:1px solid rgb(110 231 183 / 18%)}

@@ -1,70 +1,75 @@
-/* Dark display mode: the designed dark tokens from docs/design/DESIGN_SYSTEM.md, same names as
-   site.css. Loaded after the page styles only for Dark, or for System when the device prefers
-   dark; screens only, so print stays light. Contrast-tested in tools/test_frontend_foundation_browser.py. */
+/* Dark display mode (owner's choice, December 2026: "UniCommand 2.0" charcoal). Neutral greys like
+   Notion, Linear and GitHub; green only where it means something (links, progress, the active page);
+   softened colours; light-grey primary buttons. Same token names as site.css. Loaded after the page
+   styles only for Dark, or for System when the device prefers dark; screens only, so print stays light.
+   See docs/design/DESIGN_SYSTEM.md; contrast-tested in tools/test_frontend_foundation_browser.py. */
 :root {
-  --color-canvas:#0B100E;
-  --chart-1:#3987e5;
-  --chart-2:#d95926;
-  --color-surface:#141D19;
-  --color-surface-raised:#20312D;
-  --color-text:#ECFDF5;
-  --color-text-muted:#B4C4BC;
-  --color-primary:#87D4BD;
-  --color-on-primary:#10251D;
-  --color-primary-hover:#A2E2CE;
-  --color-active-bg:#203E32;
-  --color-active-text:#A2E2CE;
-  --color-border-subtle:#41584D;
-  --color-border-control:#76988A;
-  --color-focus:#E8B75C;
-  --color-focus-inverse:#925A00;
-  --color-shadow:rgb(0 0 0 / 35%);
-  --color-success-text:#9DE3BE;
-  --color-success-bg:#173A2B;
-  --color-warning-text:#F2D28D;
-  --color-warning-bg:#3C301B;
-  --color-error-text:#FFADB6;
-  --color-error-bg:#3F222A;
-  --color-info-text:#B4D0FF;
-  --color-info-bg:#20314C;
-  --color-inverse-surface:#F0F5F2;
-  --color-inverse-text:#0B100E;
-  --tint-1:#15302A; --tint-1-edge:#2F6A59; --tint-1-ink:#A2E2CE;
-  --tint-2:#172A44; --tint-2-edge:#355F96; --tint-2-ink:#B4D0FF;
-  --tint-3:#33281A; --tint-3-edge:#7A5E2C; --tint-3-ink:#F2D28D;
-  --tint-4:#261F3A; --tint-4-edge:#5B4A8C; --tint-4-ink:#D3C4FA;
-  --tint-5:#351E26; --tint-5-edge:#7E4152; --tint-5-ink:#FFADB6;
-  --deck-1:#1C4237; --deck-2:#1F3A5E; --deck-3:#4A3920; --deck-4:#352B52; --deck-5:#4C2735;
-  --lift:0 14px 34px rgb(0 0 0 / 45%);
-  --glow:rgb(255 255 255 / 7%);
-  --glass-1:rgb(20 29 25 / 88%); --glass-2:rgb(22 34 52 / 88%); --glass-3:rgb(33 29 50 / 88%); --glass-4:rgb(42 34 22 / 88%);
-  --glass-line:rgb(110 231 183 / 10%); --glass-top:rgb(52 211 153 / 42%);
-  --glass-shadow:inset 0 1px 0 rgb(110 231 183 / 8%),0 16px 40px rgb(0 0 0 / 45%);
+  --color-canvas:#111111;
+  --chart-1:#6C95EE;
+  --chart-2:#DB8A55;
+  --color-surface:#191919;
+  --color-surface-raised:#232323;
+  --color-text:#EDEDED;
+  --color-text-muted:#A8A8A8;
+  --color-primary:#4CC38A;
+  --color-on-primary:#0B0B0B;
+  --color-primary-hover:#6FD3A3;
+  --color-active-bg:#1B2A22;
+  --color-active-text:#7ED8AC;
+  --color-border-subtle:#2E2E2E;
+  --color-border-control:#6E6E6E;
+  --color-focus:#4CC38A;
+  --color-focus-inverse:#047857;
+  --color-shadow:rgb(0 0 0 / 40%);
+  --color-success-text:#7ED8AC;
+  --color-success-bg:#16241D;
+  --color-warning-text:#E9C27A;
+  --color-warning-bg:#2A2416;
+  --color-error-text:#F4A3A0;
+  --color-error-bg:#2A1E1E;
+  --color-info-text:#A9C2F5;
+  --color-info-bg:#172033;
+  --color-inverse-surface:#EDEDED;
+  --color-inverse-text:#111111;
+  --tint-1:#152019; --tint-1-edge:#2D5A45; --tint-1-ink:#8FD9B5;
+  --tint-2:#161D2B; --tint-2-edge:#34507E; --tint-2-ink:#A9C2F5;
+  --tint-3:#241E13; --tint-3-edge:#6B5428; --tint-3-ink:#E9C27A;
+  --tint-4:#1E1A2B; --tint-4-edge:#54477F; --tint-4-ink:#C7B8F2;
+  --tint-5:#27181D; --tint-5-edge:#6E3A48; --tint-5-ink:#F2A3AE;
+  --deck-1:#1C2E25; --deck-2:#1D2840; --deck-3:#33291A; --deck-4:#2A2440; --deck-5:#3A2229;
+  --lift:0 12px 30px rgb(0 0 0 / 45%);
+  --glow:rgb(255 255 255 / 5%);
+  --glass-1:rgb(25 25 25 / 94%); --glass-2:rgb(24 27 33 / 94%); --glass-3:rgb(28 26 33 / 94%); --glass-4:rgb(31 28 23 / 94%);
+  --glass-line:rgb(255 255 255 / 7%); --glass-top:rgb(255 255 255 / 10%);
+  --glass-shadow:0 12px 30px rgb(0 0 0 / 40%);
   color-scheme:dark
 }
+/* Primary buttons: light grey with dark text (Linear/Vercel style); links stay green. */
+.button:not(.secondary):not(.light):not(.danger) { background:#E6E6E6; border-color:#E6E6E6; color:#111111; }
+.button:not(.secondary):not(.light):not(.danger):hover { background:#FFFFFF; border-color:#FFFFFF; color:#111111; }
 /* These panels define their glass colours on themselves, so override them there too. */
 .dashboard {
-  --dashboard-glass:rgb(20 29 25 / 88%);
-  --dashboard-shadow:0 8px 28px rgb(0 0 0 / 35%);
+  --dashboard-glass:rgb(25 25 25 / 94%);
+  --dashboard-shadow:0 8px 24px rgb(0 0 0 / 35%);
 }
 .auth-page {
-  --auth-glass:rgb(20 29 25 / 88%);
-  --auth-glow:rgb(135 212 189 / 8%);
-  --auth-shadow:0 24px 72px rgb(0 0 0 / 45%),0 2px 8px rgb(0 0 0 / 30%);
+  --auth-glass:rgb(25 25 25 / 94%);
+  --auth-glow:rgb(255 255 255 / 4%);
+  --auth-shadow:0 24px 64px rgb(0 0 0 / 50%),0 2px 8px rgb(0 0 0 / 30%);
   --auth-button-shadow:0 4px 12px rgb(0 0 0 / 35%);
 }
-/* Emerald & Brass in the dark: brass text and the class ladder (brand.css). */
-:root { --color-brass-text:#E9CB86; --color-brass-soft:#3A2F18; --color-forest:#0B2E26; }
-:root { --hero-line:#2C3E35; --hero-cta-line:rgb(134 227 183 / 45%); --chip-line:rgb(255 255 255 / 15%); }
-.ladder-seg.tone-1 { background:#1D332C; } .ladder-seg.tone-2 { background:#24443A; }
-.ladder-seg.tone-3 { background:#2E5A4C; } .ladder-seg.tone-4 { background:#3F7A65; }
-.ladder-pin { background:#F0F5F2; } .ladder-pin::before { background:#F0F5F2; color:#101918; }
-/* Welcome page glows: luminous emerald on obsidian (landing.css). */
-.landing-page { --aurora-a:rgb(52 211 153 / 16%); --aurora-b:rgb(5 150 105 / 18%); --aurora-c:rgb(201 154 60 / 7%); }
-/* Command Centre in the dark (command.css): forest surfaces, mint and amber (DESIGN_SYSTEM.md). */
-.command-centre { --cc-surface:#101E18; --cc-raised:#15261F; --cc-line:#22382E; --cc-line-strong:#3B5A4C;
-  --cc-ink:#ECFDF5; --cc-muted:#A9BDB4; --cc-link:#86E3B7; --cc-rail:#22382E; --cc-fill:#86E3B7;
-  --cc-amber:#E8B75C; --cc-amber-soft:#3A2F18; --cc-amber-ink:#F2C979; --cc-focus:#86E3B7; }
-body:has(.command-centre) { --canvas:#0A1410; --color-canvas:#0A1410; }
+/* Brass text and the class ladder (brand.css), softened. */
+:root { --color-brass-text:#E2C489; --color-brass-soft:#2A2416; --color-forest:#161616; }
+:root { --hero-line:#2E2E2E; --hero-cta-line:rgb(255 255 255 / 22%); --chip-line:rgb(255 255 255 / 12%); }
+.ladder-seg.tone-1 { background:#1E2A24; } .ladder-seg.tone-2 { background:#22382D; }
+.ladder-seg.tone-3 { background:#2A4A3A; } .ladder-seg.tone-4 { background:#346048; }
+.ladder-pin { background:#EDEDED; } .ladder-pin::before { background:#EDEDED; color:#111111; }
+/* Welcome page: a faint neutral glow instead of emerald auroras (landing.css). */
+.landing-page { --aurora-a:rgb(76 195 138 / 7%); --aurora-b:rgb(255 255 255 / 4%); --aurora-c:rgb(255 255 255 / 3%); }
+/* Dashboard in the dark (command.css): charcoal surfaces, green only for progress and links. */
+.command-centre { --cc-surface:#191919; --cc-raised:#232323; --cc-line:#2E2E2E; --cc-line-strong:#4A4A4A;
+  --cc-ink:#EDEDED; --cc-muted:#A8A8A8; --cc-link:#4CC38A; --cc-rail:#2E2E2E; --cc-fill:#3EAF7C;
+  --cc-amber:#E3A73F; --cc-amber-soft:#2A2416; --cc-amber-ink:#E9C27A; --cc-focus:#4CC38A; }
+body:has(.command-centre) { --canvas:#111111; --color-canvas:#111111; }
 /* Timetable study blocks in the dark (timetable.css). */
-:root { --tt-teal:#11302D; --tt-teal-edge:#2E7770; --tt-teal-ink:#9FE7DF; }
+:root { --tt-teal:#14211F; --tt-teal-edge:#2E6B64; --tt-teal-ink:#8ED8CF; }

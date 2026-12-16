@@ -16,25 +16,27 @@ Use primitive swatches only to define semantic tokens; components consume semant
 
 | Proposed semantic token | Light | Dark | Usage / rule |
 | --- | --- | --- | --- |
-| `--color-canvas` | `#F6F9F7` | `#0B100E` | Overall page background (soft alabaster / obsidian pine) |
-| `--color-surface` | `#FFFFFF` | `#141D19` | Panels, inputs, sidebar |
-| `--color-surface-raised` | `#F0F4F0` | `#20312D` | Subtle sections; not an excuse for nested cards everywhere |
-| `--color-text` | `#172A2A` | `#ECFDF5` | Body/headings/primary numbers |
-| `--color-text-muted` | `#536466` | `#B4C4BC` | Supporting text; remains readable |
-| `--color-primary` | `#176B5B` | `#87D4BD` | Primary fill, text links and restrained emphasis |
-| `--color-on-primary` | `#FFFFFF` | `#10251D` | Primary-button label/icons |
-| `--color-primary-hover` | `#105646` | `#A2E2CE` | Hover/pressed tonal step; keep label contrast |
-| `--color-active-bg` | `#E5F3EC` | `#203E32` | Selected navigation; also use text/weight/position |
-| `--color-active-text` | `#105646` | `#A2E2CE` | Active nav label |
-| `--color-border-subtle` | `#D9E0DC` | `#41584D` | Decorative card separators, not essential control boundaries |
-| `--color-border-control` | `#7B8D86` | `#76988A` | Input/secondary-button boundaries; ≥3:1 on the tested surface |
-| `--color-focus` | `#925A00` | `#E8B75C` | 3px ring with 3px offset / surface-colored gap; never remove it |
-| `--color-success-text/bg` | `#146344` / `#E7F4EC` | `#9DE3BE` / `#173A2B` | Confirmed completion/success, labeled in words |
-| `--color-warning-text/bg` | `#7A4B00` / `#FFF3D6` | `#F2D28D` / `#3C301B` | Due today, caution or required attention |
-| `--color-error-text/bg` | `#A52839` / `#FFF0F1` | `#FFADB6` / `#3F222A` | Validation/deletion/overdue context, with icon/text |
-| `--color-info-text/bg` | `#254C87` / `#EDF3FC` | `#B4D0FF` / `#20314C` | Hypothetical/help/information, never a success claim |
+| `--color-canvas` | `#F6F9F7` | `#111111` | Overall page background (soft alabaster / neutral charcoal) |
+| `--color-surface` | `#FFFFFF` | `#191919` | Panels, inputs, sidebar |
+| `--color-surface-raised` | `#F0F4F0` | `#232323` | Subtle sections; not an excuse for nested cards everywhere |
+| `--color-text` | `#172A2A` | `#EDEDED` | Body/headings/primary numbers |
+| `--color-text-muted` | `#536466` | `#A8A8A8` | Supporting text; remains readable |
+| `--color-primary` | `#176B5B` | `#4CC38A` | Primary fill, text links and restrained emphasis |
+| `--color-on-primary` | `#FFFFFF` | `#0B0B0B` | Primary-button label/icons |
+| `--color-primary-hover` | `#105646` | `#6FD3A3` | Hover/pressed tonal step; keep label contrast |
+| `--color-active-bg` | `#E5F3EC` | `#1B2A22` | Selected navigation; also use text/weight/position |
+| `--color-active-text` | `#105646` | `#7ED8AC` | Active nav label |
+| `--color-border-subtle` | `#D9E0DC` | `#2E2E2E` | Decorative card separators, not essential control boundaries |
+| `--color-border-control` | `#7B8D86` | `#6E6E6E` | Input/secondary-button boundaries; ≥3:1 on the tested surface |
+| `--color-focus` | `#047857` | `#4CC38A` | 3px ring with 3px offset / surface-colored gap; never remove it. Green, never gold (owner's choice, December 2026) |
+| `--color-success-text/bg` | `#146344` / `#E7F4EC` | `#7ED8AC` / `#16241D` | Confirmed completion/success, labeled in words |
+| `--color-warning-text/bg` | `#7A4B00` / `#FFF3D6` | `#E9C27A` / `#2A2416` | Due today, caution or required attention |
+| `--color-error-text/bg` | `#A52839` / `#FFF0F1` | `#F4A3A0` / `#2A1E1E` | Validation/deletion/overdue context, with icon/text |
+| `--color-info-text/bg` | `#254C87` / `#EDF3FC` | `#A9C2F5` / `#172033` | Hypothetical/help/information, never a success claim |
 
-Computed evidence: [24 pairings](COLOR_CONTRAST_EVIDENCE.csv). Standard small text target ≥4.5:1, large text ≥3:1; this design uses ≥4.5 for the tested text pairs regardless of size. Essential control/focus contrast target ≥3:1 against adjacent surfaces. Light primary text/surface is **14.99:1**, muted/canvas **5.83:1**, primary-button label **6.38:1**, control boundary **3.50:1**. Dark equivalents are **14.67:1**, **9.85:1**, **9.34:1** and **5.10:1**. These are opaque pair calculations, not full rendered-state acceptance; check hover, focus, disabled, translucent layers, native controls and selected text in actual browsers. Subtle decorative borders need not meet control contrast but must not become the sole indicator of an interactive boundary.
+**Dark mode (owner's choice, December 2026, UniCommand 2.0):** neutral charcoal greys like Notion, Linear and GitHub. Never a green-tinted black or neon mint; green only for links, progress and the active page. In dark mode, primary buttons are light grey `#E6E6E6` with dark `#111111` text (theme-dark.css), while `--color-primary` stays the green link colour.
+
+Computed evidence: [24 pairings](COLOR_CONTRAST_EVIDENCE.csv). Standard small text target ≥4.5:1, large text ≥3:1; this design uses ≥4.5 for the tested text pairs regardless of size. Essential control/focus contrast target ≥3:1 against adjacent surfaces. Light primary text/surface is **14.99:1**, muted/canvas **5.83:1**, primary-button label **6.38:1**, control boundary **3.50:1**. Dark equivalents (charcoal, December 2026) are **15.02:1**, **7.94:1**, **15.13:1** (dark label on the light-grey primary button) and **3.45:1**. These are opaque pair calculations, not full rendered-state acceptance; check hover, focus, disabled, translucent layers, native controls and selected text in actual browsers. Subtle decorative borders need not meet control contrast but must not become the sole indicator of an interactive boundary.
 
 ### Glass surfaces (owner's choice, launch polish)
 
@@ -42,7 +44,7 @@ Cards (`.panel`, `.metric`, `.ai-tool-card`) are frosted glass over a solid canv
 
 | Token | Light | Dark | Rule |
 | --- | --- | --- | --- |
-| `--glass-1` … `--glass-4` | white `rgb(255 255 255 / 86%)`, then faint blue, violet and amber glass at 86% | charcoal `rgb(20 29 25 / 88%)`, then faint blue, violet and amber glass at 88% | The card fill. Each card keeps a faint tint so neighbouring blocks stay distinct (the browser test requires more than one card colour). |
+| `--glass-1` … `--glass-4` | white `rgb(255 255 255 / 86%)`, then faint blue, violet and amber glass at 86% | neutral charcoal `rgb(25 25 25 / 94%)`, then barely-there blue, violet and warm at 94% | The card fill. Each card keeps a faint tint so neighbouring blocks stay distinct (the browser test requires more than one card colour). |
 | `--glass-blur` | `blur(12px)` | same | `backdrop-filter`. Off in print. The canvas stays a solid colour, so contrast is measured on the blended colour. |
 | `--glass-line` | `rgb(5 150 105 / 14%)` | `rgb(110 231 183 / 10%)` | Emerald hairline border. Decorative only; it is never the only sign that something can be clicked. |
 | `--glass-top` | same as the line | `rgb(52 211 153 / 42%)` | Top-border highlight: luminous emerald in dark mode. |
@@ -109,11 +111,16 @@ Retain current mathematical display contracts initially: two places for GPA/CGPA
 
 ## Navigation specification
 
-Keep all eight existing routes and one server-derived active state. Group them by task, with no new backend destination:
+UniCommand 2.0 (December 2026) groups every existing route into five sections, with no new backend destination and one server-derived active state (`server/student_web/context.py`):
 
-- **Study:** Dashboard, Assignments, Courses, Semesters.
-- **Results and planning:** GPA & CGPA, GPA Predictor, Target CGPA Planner.
+- **Home:** the dashboard.
+- **Results:** GPA & CGPA results, What-If Predictor, Target CGPA Planner.
+- **Courses:** Courses, Semesters.
+- **Planner:** Timetable, Assignments, Study planner.
+- **Study:** Materials, Mistake Bank, Search notes.
 - **Account:** Account settings and POST Logout near the sidebar footer.
+
+The desktop sidebar shows the five sections; a section's sub-pages appear under it only while that section is active. The phone tab bar shows the same five tabs and lights the tab of the current section. The phone menu lists every page under its section caption.
 
 On phones show UCC + Menu in a compact brand bar, then the page H1. Use native details/summary as an **inline non-modal disclosure**, styled as navigation; closed means its links are not focusable. Opening does not trap focus or hide the main content, and works without JS. Do not add menu-role keyboard semantics to ordinary navigation. Duplicate responsive nav representations must have only the visible one in the accessibility tree. `aria-current=page` stays on the exact active destination, including edit/create subroutes as appropriate.
 

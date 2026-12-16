@@ -23,7 +23,7 @@ class PrimaryAction(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
-        if tag == 'header' and 'dashboard-welcome' in attrs.get('class', '').split():
+        if tag == 'header' and 'home-heading' in attrs.get('class', '').split():
             self.in_header = True
         if tag == 'a' and self.in_header:
             classes = attrs.get('class', '').split()
@@ -52,7 +52,7 @@ class DashboardDesignTests(WebsiteCase):
         self.assertNotContains(response, 'href="/courses/new/"')
         self.assertNotContains(response, 'href="/assignments/new/"')
         self.assertContains(response, 'id="actual-cgpa-value">Not graded</strong>')
-        self.assertNotContains(response, 'dashboard-attention')
+        self.assertNotContains(response, 'home-next is-late')
 
     def test_semester_without_courses_promotes_course_not_assignment(self):
         self.workspace()
@@ -99,9 +99,9 @@ class DashboardDesignTests(WebsiteCase):
         course = self.course(semester)
         services.assignments.create(self.owner, course_id=course.pk, title='Synthetic overdue', due_date=TODAY-timedelta(days=1))
         response = self.client_a.get('/')
-        self.assertContains(response, 'Review 1 overdue assignment')
-        self.assertContains(response, 'No upcoming deadlines')
-        self.assertContains(response, 'review overdue tasks')
+        self.assertContains(response, 'Clear 1 overdue assignment')
+        self.assertContains(response, 'Nothing due from today on.')
+        self.assertContains(response, 'See overdue work')
         self.assertEqual(len(response.context['upcoming']), 0)
         self.assertNotContains(response, 'All caught up')
 
@@ -118,9 +118,8 @@ class DashboardDesignTests(WebsiteCase):
             self.assertContains(response, f'datetime="{task.due_date.isoformat()}"')
             self.assertContains(response, f'href="/assignments/{task.pk}/edit/"')
         self.assertNotContains(response, tasks[5].title)
-        self.assertContains(response, '<span>ONE</span>')
-        self.assertContains(response, '12 Nov 2026</time>')
-        self.assertNotContains(response, 'dashboard-attention')
+        self.assertContains(response, 'ONE · <time datetime="2026-11-12">Thu 12 Nov</time>', html=False)
+        self.assertNotContains(response, 'home-next is-late')
 
     @patch('student_web.views.timezone.localdate', return_value=TODAY)
     def test_empty_and_completed_only_workspaces_use_neutral_deadline_guidance(self, _date):
@@ -128,15 +127,15 @@ class DashboardDesignTests(WebsiteCase):
         course=self.course(semester)
         response=self.client_a.get('/')
         self.assertEqual(response.context['totals']['total'],0)
-        self.assertContains(response,'Add an assignment when you have a deadline.')
-        self.assertNotContains(response,'review overdue tasks')
-        self.assertContains(response,'Up to five pending deadlines due today or later')
+        self.assertContains(response,'Nothing due from today on.')
+        self.assertContains(response,'href="/assignments/new/">Add an assignment</a>', html=False)
+        self.assertNotContains(response,'See overdue work')
         services.assignments.create(self.owner,course_id=course.pk,title='Synthetic completed work',
                                     due_date=TODAY-timedelta(days=1),completed=True)
         response=self.client_a.get('/')
         self.assertEqual(response.context['totals']['overdue'],0)
-        self.assertContains(response,'Visit Assignments to view your work.')
-        self.assertNotContains(response,'review overdue tasks')
+        self.assertContains(response,'Nothing due from today on.')
+        self.assertNotContains(response,'See overdue work')
         self.assertNotContains(response,'All caught up')
 
     @patch('student_web.views.timezone.localdate', return_value=TODAY)
@@ -161,7 +160,7 @@ class DashboardDesignTests(WebsiteCase):
         self.seed()
         response = self.client_a.get('/')
         html = response.content.decode()
-        markers = ['dashboard-welcome', 'actual-cgpa-title', 'upcoming-title', 'selected-title', 'performance-title']
+        markers = ['home-heading', 'home-standing-h', 'home-upcoming-h', 'selected-title', 'performance-title']
         self.assertEqual([html.index(m) for m in markers], sorted(html.index(m) for m in markers))
         self.assertContains(response, '<form method="get"')
         self.assertContains(response, 'name="semester"')

@@ -12,11 +12,12 @@ def snapshot(identity, today=None):
     returns assignment totals, upcoming work and the greeting name, in one transaction."""
     if today is None:
         return workspace(*academic_snapshot(identity))
-    (semesters, courses, totals, upcoming, greeting_name, ai_panel, due, classes, study, tasks,
+    (semesters, courses, totals, upcoming, greeting_name, ai_panel, due, timetable, study, tasks, plans,
      scale, bands, studied, started) = dashboard_reads(identity, today)
+    classes = [item for item in timetable if item.weekday == today.weekday()]
     return {**workspace(semesters, courses, scale), 'band_values': bands, 'totals': totals, 'upcoming': upcoming, 'greeting_name': greeting_name,
             'ai_panel': ai_panel, 'week': due_this_week(due, today), 'today_classes': classes, 'show_today_classes': True,
-            'today_study': study, 'daily_tasks': tasks,
+            'today_study': study, 'daily_tasks': tasks, 'timetable': timetable, 'study_plans': plans,
             'getting_started': getting_started(semesters, courses, totals, started, ai_panel),
             'streak': study_streak(studied, today), 'study_day_count': len(studied),
             'has_materials': bool(started.get('materials'))}
@@ -371,6 +372,9 @@ def _when(offset):
     return 'Today' if offset == 0 else 'Tomorrow' if offset == 1 else f'In {offset} days'
 
 
+DAY_CLASSES = 3  # classes listed per day in Home's next seven days
+
+
 def home_view(ws, today, now):
     """UniCommand 2.0 Home (owner-approved design, December 2026): the next step, standing against
     the next class band, today's classes and topics, upcoming deadlines, the next seven days and
@@ -416,7 +420,8 @@ def home_view(ws, today, now):
     current = next((row for row in classes if row['state'] in ('now', 'next')), None)
     if current:
         item = current['item']
-        steps.append({'title': f"{'Now' if current['state'] == 'now' else 'Next'}: {current['code']} {current['kind'].lower()}",
+        when = 'now' if current['state'] == 'now' else f"at {item.start_time:%H:%M}"
+        steps.append({'title': f"{current['code']} {current['kind'].lower()} {when}",
                       'detail': f"{item.start_time:%H:%M}–{item.end_time:%H:%M}" + (f' · {item.venue}' if item.venue else ''),
                       'url': reverse('student_web:timetable'), 'action': 'Open timetable'})
     for topic in topics[:1]:
@@ -447,17 +452,36 @@ def home_view(ws, today, now):
 
     # The next seven days (from today): the course codes with work due each day (titles stay in the
     # five-item upcoming list, as in "Due this week"), plus today's classes.
-    strip = [{'date': day['date'], 'today': offset == 0, 'codes': day['codes'], 'due': len(day['items']),
-              'classes': len(classes) if offset == 0 else None} for offset, day in enumerate(days)]
+    # Each day also lists its classes from the weekly timetable (today's ones already over are dimmed).
+    by_day = {}
+    for item in ws.get('timetable', ()):
+        by_day.setdefault(item.weekday, []).append(item)
+    strip = []
+    for offset, day in enumerate(days):
+        sessions = [{'code': item.course.normalized_code, 'start': item.start_time,
+                     'done': offset == 0 and item.end_time <= now} for item in by_day.get(day['date'].weekday(), [])]
+        strip.append({'date': day['date'], 'today': offset == 0, 'codes': day['codes'], 'due': len(day['items']),
+                      'classes': sessions[:DAY_CLASSES], 'more_classes': max(len(sessions) - DAY_CLASSES, 0)})
 
-    # Study progress: days studied in the last seven, today's planned topics and own tasks.
+    # Study progress: topics ticked in each study plan for an exam still ahead (soonest first), with
+    # all of them together on top. Without a plan: days studied in the last seven and own tasks.
     streak, tasks = ws['streak'], ws.get('daily_tasks', [])
-    progress = [{'label': 'Days studied, last 7', 'done': streak['active_week'], 'total': 7}]
-    if tasks:
-        progress.append({'label': "Today's own tasks", 'done': sum(t['done'] for t in tasks), 'total': len(tasks)})
+    plans = [plan for plan in ws.get('study_plans', ()) if plan['total']]
+    if plans:
+        progress = [{'label': 'Exam revision', 'done': sum(p['done'] for p in plans),
+                     'total': sum(p['total'] for p in plans), 'overall': True}]
+        progress += [{'label': plan['code'], 'done': plan['done'], 'total': plan['total'],
+                      'url': reverse('student_web:study-plan', args=[plan['id']])} for plan in plans]
+    else:
+        progress = [{'label': 'Days studied, last 7', 'done': streak['active_week'], 'total': 7}]
+        if tasks:
+            progress.append({'label': "Today's own tasks", 'done': sum(t['done'] for t in tasks), 'total': len(tasks)})
+    # The page heading's context line: the soonest exam from a study plan, if any.
+    exam = ws.get('study_plans')[0] if ws.get('study_plans') else None
+    exam = {'days': (exam['exam_date'] - today).days, 'code': exam['code']} if exam else None
     for row in progress:
         row['percent'] = round(100 * row['done'] / row['total']) if row['total'] else 0
     return {'step': steps[0], 'then': steps[1:3], 'classes': classes, 'topics': topics[:3], 'more_topics': max(len(topics) - 3, 0),
             'upcoming': upcoming, 'overdue': totals['overdue'], 'gauge': gauge, 'strip': strip,
             'week_due': sum(day['due'] for day in strip), 'progress': progress,
-            'topics_open': len(topics), 'ai': ws['ai_panel']}
+            'topics_open': len(topics), 'ai': ws['ai_panel'], 'exam': exam, 'today': today}

@@ -127,8 +127,8 @@ class ReminderBrowserTests(unittest.TestCase):
     def test_without_javascript_the_week_still_shows_and_settings_explains(self):
         context = self.context(javascript=False)
         page = self.open(context, '/')
-        self.assertIn('Due this week', page.locator('#week-title').inner_text())
-        self.assertEqual(page.locator('.week-day').count(), 7)
+        self.assertIn('Next 7 days', page.locator('#home-week-h').inner_text())  # Home's week strip
+        self.assertEqual(page.locator('.home-days > li').count(), 7)
         settings = self.open(context, '/settings/')
         self.assertIn('Pop-ups need JavaScript', settings.locator('[data-reminders-status]').inner_text())
         self.assertFalse(settings.locator('[data-reminders]').is_visible())
@@ -139,7 +139,9 @@ class ReminderBrowserTests(unittest.TestCase):
                 page = self.open(self.context(width=width), '/')
                 self.assertLessEqual(page.evaluate('document.documentElement.scrollWidth'), width)
                 # On phones only today and days with work are shown.
-                self.assertEqual(page.locator('.week-day:visible').count(), 3)
+                shown = page.locator('.home-days > li:visible').count()
+                self.assertEqual(shown, page.locator('.home-days > li.is-today, .home-days > li.has-work').count())
+                self.assertLess(shown, 7)
 
 
 if __name__ == '__main__':

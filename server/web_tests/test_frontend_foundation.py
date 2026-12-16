@@ -41,7 +41,7 @@ class FrontendFoundationTests(WebsiteCase):
                 self.assertContains(response, 'name="csrfmiddlewaretoken"')
                 self.assertContains(response, 'href="#main-content"')
                 self.assertContains(response, 'class="mobile-wordmark">UniCommand')
-                self.assertContains(response, 'Welcome back, alpha.' if path == '/' else '<h1>')
+                self.assertContains(response, ', alpha</h1>' if path == '/' else '<h1>')
 
     def test_public_login_keeps_existing_form_and_local_assets(self):
         response = self.client_a.get('/accounts/login/')

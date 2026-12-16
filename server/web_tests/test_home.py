@@ -74,7 +74,7 @@ class HomeTests(WebsiteCase):
     def test_standing_shows_the_gap_to_the_next_band_from_actual_grades(self):
         self.seed()  # one B: CGPA 4.00 on the 5-point scale
         home = self.section(self.home())
-        self.assertIn('<strong>4.00</strong><span>CGPA / 5.00</span>', home)
+        self.assertIn('<strong id="actual-cgpa-value">4.00</strong><span> / 5.00</span>', home)
         self.assertIn('<p class="home-chip">Second Class Upper</p>', home)
         self.assertIn('<strong>0.50</strong> below First Class (4.50).', home)
         self.assertIn('stroke-dasharray="80.0 100"', home)
@@ -116,8 +116,82 @@ class HomeTests(WebsiteCase):
 
     def test_stylesheet_is_local_small_and_uses_shared_tokens(self):
         css = (STATIC / 'home.css').read_text()
-        self.assertLessEqual(len(css.encode()), 8_000)
+        self.assertLessEqual(len(css.encode()), 9_500)  # + the page heading and week classes
         self.assertNotIn('url(', css)
         self.assertNotIn('@import', css)
         self.assertIn('.home{--home-next-bg', (STATIC / 'theme-dark.css').read_text().replace(' ', ''))
         self.assertNotIn('localStorage', (STATIC / 'home.css').read_text())
+
+
+class HomeMockupTests(WebsiteCase):
+    """The mockup's page heading, per-plan study progress, classes in the next seven days, the class
+    wording in "Then" and no repeated blocks below. Same one dashboard transaction, synthetic data."""
+    EXAM = date(2027, 1, 20)
+
+    def home(self, client=None, now=None):
+        from django.utils import timezone
+        lagos = timezone.get_current_timezone()
+        moment = now or timezone.datetime(2026, 11, 10, 7, 0, tzinfo=lagos)
+        with patch('student_web.views.timezone.localdate', return_value=TODAY), \
+                patch('student_web.views.timezone.localtime', return_value=moment):
+            return (client or self.client_a).get(reverse('student_web:dashboard')).content.decode()
+
+    def plan(self, client=None, course=None, topics='Sorting\nGraphs\nTrees'):
+        response = (client or self.client_a).post(reverse('student_web:study-plan-create'), {
+            'course_id': str((course or self.course_a).pk), 'exam_date': self.EXAM.isoformat(),
+            'review_days': '1', 'topics': topics})
+        self.assertEqual(response.status_code, 302)
+
+    def test_heading_greets_with_the_date_and_offers_the_two_add_buttons(self):
+        self.seed()
+        self.plan()
+        html = self.home()
+        heading = html[html.index('home-heading"'):html.index('</header>', html.index('home-heading'))]
+        self.assertIn('<time datetime="2026-11-10">Tuesday 10 November</time>', heading)
+        self.assertIn(f'ONE exam in {(self.EXAM - TODAY).days} days', heading)
+        self.assertIn('href="/courses/new/"', heading)
+        self.assertIn('href="/assignments/new/"', heading)
+        for gone in ('dashboard-welcome', 'Academic Studio', 'dashboard-attention', 'id="upcoming-title"',
+                     'id="today-title"', 'id="study-title"', 'id="week-title"', 'id="cc-due-title"'):
+            self.assertNotIn(gone, html)
+        self.assertEqual(html.count('id="ucc-due-soon"'), 1)  # deadline pop-ups still get their counts
+
+    def test_study_progress_counts_topics_per_plan(self):
+        self.seed()
+        self.plan()
+        topic = sorted(services.study_topics.list(self.identity_a), key=lambda t: t.position)[0]
+        self.client_a.post(reverse('student_web:study-topic-done', args=[topic.pk]), {'version': '1', 'done': 'true'})
+        self.plan(client=self.client_b, course=self.course_b, topics='Synthetic B topic')
+        html = self.home()
+        progress = html[html.index('id="home-progress-h"'):]
+        progress = progress[:progress.index('</article>')]
+        self.assertIn('aria-label="Exam revision: 1 of 3"', progress)
+        self.assertIn('aria-label="ONE: 1 of 3"', progress)
+        self.assertNotIn('Days studied', progress)
+        self.assertNotIn('Synthetic B', progress)
+        other = self.home(self.client_b)  # B's own plan only: one topic, none done
+        self.assertIn('aria-label="Exam revision: 0 of 1"', other)
+        self.assertNotIn('Sorting', other)
+
+    def test_next_seven_days_show_each_days_classes(self):
+        self.seed()
+        for weekday, hour in ((TODAY.weekday(), 8), ((TODAY.weekday() + 2) % 7, 14)):
+            services.class_sessions.create(self.identity_a, course_id=self.course_a.pk, weekday=weekday,
+                                           start_time=time(hour), end_time=time(hour + 1), kind='lecture', venue='Synthetic LT')
+        services.class_sessions.create(self.identity_b, course_id=self.course_b.pk, weekday=TODAY.weekday(),
+                                       start_time=time(9), end_time=time(10), kind='lecture', venue='Synthetic B room')
+        html = self.home()
+        week = html[html.index('id="home-week-h"'):]
+        days = week[:week.index('</ol>')].split('<li')[1:]
+        self.assertIn('<strong>ONE</strong> 08:00', days[0])
+        self.assertIn('<strong>ONE</strong> 14:00', days[2])
+        self.assertIn('Free', days[3])
+        self.assertNotIn('09:00', days[0])  # another student's class
+
+    def test_then_names_the_class_and_its_time(self):
+        self.seed()
+        services.class_sessions.create(self.identity_a, course_id=self.course_a.pk, weekday=TODAY.weekday(),
+                                       start_time=time(15), end_time=time(16), kind='lecture', venue='Synthetic LT')
+        html = self.home()
+        self.assertIn('ONE lecture at 15:00', html)
+        self.assertNotIn('Next: ONE', html)

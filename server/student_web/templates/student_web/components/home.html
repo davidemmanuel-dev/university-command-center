@@ -20,11 +20,13 @@ Every number comes from the student's saved records; nothing here is saved or pr
       {% if h.gauge %}{% localize off %}
       <div class="home-gauge">
         <svg viewBox="0 0 120 68" role="img" aria-label="CGPA {{ h.gauge.value|floatformat:2 }} out of {{ h.gauge.max|floatformat:2 }}"><path class="home-gauge-track" d="M10 62 A50 50 0 0 1 110 62" pathLength="100"/><path class="home-gauge-fill" d="M10 62 A50 50 0 0 1 110 62" pathLength="100" stroke-dasharray="{{ h.gauge.percent }} 100"/></svg>
-        <p class="home-cgpa"><strong>{{ h.gauge.value|floatformat:2 }}</strong><span>CGPA / {{ h.gauge.max|floatformat:2 }}</span></p>
+        <p class="home-cgpa"><span class="home-cgpa-label">Actual CGPA</span><span><strong id="actual-cgpa-value">{{ h.gauge.value|floatformat:2 }}</strong><span> / {{ h.gauge.max|floatformat:2 }}</span></span></p>
       </div>{% endlocalize %}
       {% if h.gauge.band %}<p class="home-chip">{{ h.gauge.band }}</p>{% endif %}
+      <p class="home-share"><button type="button" class="button secondary" data-share-card="cgpa" data-share-value="{{ h.gauge.value|floatformat:2 }}" data-share-max="{{ scale.max|default:'5.00' }}" hidden><span aria-hidden="true">📸</span> Share my CGPA</button></p>
       <p class="home-target">{% if h.gauge.next %}<strong>{{ h.gauge.gap|floatformat:2 }}</strong> below {{ h.gauge.next }} ({{ h.gauge.next_low|floatformat:2 }}). <a href="{% url 'student_web:planner' %}">Plan the grades you need</a>{% elif h.gauge.band %}Keep your CGPA at <strong>{{ h.gauge.band_low|floatformat:2 }}</strong> or above to stay in {{ h.gauge.band }}.{% else %}<a href="{% url 'student_web:class-bands' %}">Add your class bands</a> to compare your CGPA with them.{% endif %}</p>
-      {% else %}<p class="home-empty">Your CGPA appears here once a course has a grade. Ungraded courses never count as F.</p>
+      {% else %}<p class="home-cgpa"><span class="home-cgpa-label">Actual CGPA</span><strong id="actual-cgpa-value">Not graded</strong></p>
+      <p class="home-empty">Your CGPA appears here once a course has a grade. Ungraded courses never count as F.</p>
       <a class="button secondary" href="{% url 'student_web:quick-start' %}">Add grades in a minute</a>{% endif %}
     </article>
   </div>
@@ -48,16 +50,19 @@ Every number comes from the student's saved records; nothing here is saved or pr
 
     <article class="home-card" aria-labelledby="home-progress-h">
       <div class="home-head"><h3 id="home-progress-h">Study progress</h3><a href="{% url 'student_web:study-plans' %}">Study plans <span aria-hidden="true">→</span></a></div>
-      <ul class="home-bars">{% for row in h.progress %}<li><p><span>{{ row.label }}</span><span>{{ row.done }} / {{ row.total }}</span></p><meter min="0" max="{{ row.total }}" value="{{ row.done }}" aria-label="{{ row.label }}: {{ row.done }} of {{ row.total }}">{{ row.done }} of {{ row.total }}</meter></li>{% endfor %}</ul>
+      <ul class="home-bars">{% for row in h.progress %}<li{% if row.overall %} class="is-overall"{% endif %}><p><span>{% if row.url %}<a href="{{ row.url }}">{{ row.label }}</a>{% else %}{{ row.label }}{% endif %}</span><span>{{ row.done }} / {{ row.total }}{% if row.overall %} topics{% endif %}</span></p><meter min="0" max="{{ row.total }}" value="{{ row.done }}" aria-label="{{ row.label }}: {{ row.done }} of {{ row.total }}">{{ row.done }} of {{ row.total }}</meter></li>{% endfor %}</ul>
       <p class="home-note">{% if h.topics_open %}{{ h.topics_open }} study topic{{ h.topics_open|pluralize }} waiting for you.{% else %}No study topics waiting. <a href="{% url 'student_web:study-plan-create' %}">Make a study plan</a>{% endif %}</p>
     </article>
   </div>
 
   <article class="home-card home-week" aria-labelledby="home-week-h">
     <div class="home-head"><h3 id="home-week-h">Next 7 days</h3><span>{% if h.overdue %}<span class="home-pill is-late">{{ h.overdue }} late</span> {% endif %}<span class="home-pill">{{ h.week_due }} due</span></span></div>
-    <ol class="home-days">{% for day in h.strip %}<li{% if day.today %} class="is-today"{% endif %}><p><time datetime="{{ day.date|date:'Y-m-d' }}">{{ day.date|date:'D j' }}</time>{% if day.today %} · Today{% endif %}</p>
-      {% if day.today and day.classes %}<span class="home-chiplet">{{ day.classes }} class{{ day.classes|pluralize:"es" }}</span>{% endif %}
-      {% for code in day.codes %}<span class="home-chiplet is-due">{{ code }} due</span>{% empty %}{% if not day.today or not day.classes %}<span class="home-free">Free</span>{% endif %}{% endfor %}</li>{% endfor %}</ol>
+    <ol class="home-days">{% for day in h.strip %}<li class="{% if day.today %}is-today{% endif %}{% if day.classes or day.codes %} has-work{% endif %}"><p><time datetime="{{ day.date|date:'Y-m-d' }}">{{ day.date|date:'D j' }}</time>{% if day.today %} · Today{% endif %}</p>
+      {% for session in day.classes %}<span class="home-chiplet{% if session.done %} is-done{% endif %}"><strong>{{ session.code }}</strong> {{ session.start|time:'H:i' }}</span>{% endfor %}{% if day.more_classes %}<span class="home-free">+{{ day.more_classes }} more</span>{% endif %}
+      {% for code in day.codes %}<span class="home-chiplet is-due">{{ code }} due</span>{% endfor %}{% if not day.classes and not day.codes %}<span class="home-free">Free</span>{% endif %}</li>{% endfor %}</ol>
+    {% if week %}{% if week.more %}<p class="home-note">Showing the first 50 deadlines. <a href="{% url 'student_web:assignment-list' %}?status=upcoming">See all upcoming work</a></p>{% endif %}
+    <p class="home-note"><a href="{% url 'student_web:settings' %}#reminders-heading">Deadline pop-ups</a> can remind you while this site is open.</p>
+    {{ week.counts|json_script:"ucc-due-soon" }}{% endif %}
   </article>
 
   <article class="home-card home-study" aria-labelledby="home-study-h">

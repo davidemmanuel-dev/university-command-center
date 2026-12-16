@@ -1,0 +1,4 @@
+{% extends 'accounts/base.html' %}
+{% block title %}CGPA calculator · Results · UniCommand{% endblock %}
+{% block extra_styles %}{% load static %}<link rel="stylesheet" href="{% static 'student_web/standing.css' %}"><link rel="stylesheet" href="{% static 'student_web/results.css' %}">{% endblock %}
+{% block content %}<div class="results">{% include 'student_web/components/results_header.html' with tab='calculator' %}{% include 'student_web/components/metrics.html' %}{% if not breakdown.semesters %}<section class="panel"><div class="empty-state"><h2>Nothing to calculate yet</h2><p>Add courses and enter actual grades to see how your CGPA is worked out, step by step.</p><a class="button" href="{% url 'student_web:course-create' %}">Add your first course</a></div></section>{% endif %}{% include 'student_web/components/cgpa_breakdown.html' %}{% include 'student_web/components/grade_scale.html' %}</div>{% endblock %}

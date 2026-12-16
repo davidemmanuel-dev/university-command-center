@@ -54,7 +54,9 @@ def semesters_html():
 
 
 PAGES = {'courses': courses_html, 'semesters': semesters_html,
-         'overview': lambda: bands.overview_html(grades=[['A', 'B', None], ['C', None, 'B']])}
+         'overview': lambda: bands.overview_html(grades=[['A', 'B', None], ['C', None, 'B']]),
+         # UniCommand 2.0 Results hub: the working and grade scale moved to the CGPA calculator tab.
+         'calculator': lambda: bands.calculator_html(grades=[['A', 'B', None], ['C', None, 'B']])}
 
 
 class MobileNoScrollBrowserTests(unittest.TestCase):
@@ -118,7 +120,7 @@ class MobileNoScrollBrowserTests(unittest.TestCase):
                         self.assertFalse(page.locator('.table-hint').first.is_visible() if page.locator('.table-hint').count() else False)
 
     def test_cells_with_pinned_markup_are_labelled_from_their_table(self):
-        labels = {'overview': {'.grade-table td': '"Grade points"', '.working-table tbody td:nth-of-type(4)': '"Quality points"'},
+        labels = {'calculator': {'.grade-table td': '"Grade points"', '.working-table tbody td:nth-of-type(4)': '"Quality points"'},
                   'courses': {'.course-table td.course-title': '"Title"'}}
         for name, cells in labels.items():
             page = self.open(name, 360)

@@ -35,15 +35,18 @@ class GradingScaleTests(WebsiteCase):
         self.assertEqual(services.courses.retrieve(self.identity_a, self.course_a.pk).actual_grade, 'B')  # unchanged
         dashboard = self.client_a.get('/')
         self.assertContains(dashboard, '3.00</strong><span> / 4.00</span>', html=False)
+        # UniCommand 2.0 Results hub: the same checks, on the tab that now shows each part.
         overview = self.client_a.get(reverse('student_web:overview'))
-        self.assertContains(overview, 'out of 4.00')
+        calculator = self.client_a.get(reverse('student_web:results-calculator'))
+        history = self.client_a.get(reverse('student_web:results-history'))
+        self.assertContains(calculator, 'out of 4.00')
         self.assertContains(overview, '4-point scale')
-        self.assertContains(overview, 'A=4, B=3, C=2, D=1 and F=0')
+        self.assertContains(history, 'A=4, B=3, C=2, D=1 and F=0')
         self.assertContains(overview, 'Enter class bands')  # no built-in 4-point guide
         self.assertNotContains(overview, 'A common Nigerian guide')
-        self.assertContains(overview, 'Each grade has points: A=4, B=3, C=2, D=1, F=0.')
-        self.assertContains(overview, '<td>3 × 3 = 9</td>', html=False)
-        self.assertEqual(overview.context['chart']['ticks'][-1]['value'], 4)
+        self.assertContains(calculator, 'Each grade has points: A=4, B=3, C=2, D=1, F=0.')
+        self.assertContains(calculator, '<td>3 × 3 = 9</td>', html=False)
+        self.assertEqual(history.context['chart']['ticks'][-1]['value'], 4)
         self.assertContains(self.client_a.get(reverse('student_web:standing-print')), 'Enter class bands')
         # Student B is untouched.
         self.assertContains(self.client_b.get('/'), '<span> / 5.00</span>', html=False)

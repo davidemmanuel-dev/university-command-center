@@ -1,0 +1,96 @@
+/* UniCommand 2.0 Results hub (docs/design/unicommand-2.0, phase 2): one heading, five tabs, the Statement of
+   result with GPA history, a "What if" card and the grade scale. Shared colour tokens only, so dark mode comes
+   from theme-dark.css. Phones get one column and stacked table rows, never sideways scrolling. */
+.results{display:grid;gap:16px;margin:0 0 16px}
+.results-heading{margin:0;align-items:flex-end}
+.results-heading h1{margin:0 0 4px}
+.results-actions{display:flex;flex-wrap:wrap;gap:8px}
+/* Tabs are plain links; enhance.css would turn them into pills, so they are reset here. */
+.results-tabs{display:flex;gap:4px;border-bottom:1px solid var(--color-border-subtle);overflow-x:auto;scrollbar-width:none}
+.main-content .results .results-tabs a:not(.button){display:inline-flex;align-items:center;min-height:40px;margin:0 0 -1px;padding:8px 12px;border:0;border-bottom:2px solid transparent;border-radius:8px 8px 0 0;background:none;box-shadow:none;transform:none;color:var(--color-text-muted);font-weight:600;font-size:.875rem;white-space:nowrap}
+.main-content .results .results-tabs a:not(.button):hover{color:var(--color-text);background:none;transform:none;box-shadow:none}
+.main-content .results .results-tabs a[aria-current="page"]{color:var(--color-text);border-bottom-color:var(--color-primary)}
+.results-intro{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin:0 0 16px}
+.results-intro h2{margin:0 0 2px;font-size:1.125rem}
+.results-intro p{margin:0;color:var(--color-text-muted)}
+
+.results-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+.results-side{display:grid;gap:16px;min-width:0}
+.results-card{background:var(--color-surface);border:1px solid var(--color-border-subtle);border-radius:14px;box-shadow:0 1px 2px var(--color-shadow);min-width:0;overflow:hidden;margin:0}
+.results-card-head{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:57px;padding:8px 12px 8px 18px;border-bottom:1px solid var(--color-border-subtle);font-size:.8rem;color:var(--color-text-muted)}
+.results-card-head h2{margin:0;font-family:var(--font-ui);font-size:.95rem;font-weight:650;color:var(--color-text)}
+.results-sub{font-weight:500;color:var(--color-text-muted)}
+/* Other links keep the site's pill look (enhance.css: 40px touch targets, no underline); card links are smaller pills. */
+.results-card-head a{font-size:.8rem}
+.results-empty{margin:0;padding:14px 18px;font-size:.875rem;color:var(--color-text-muted)}
+
+/* Statement of result: the serif heading and stamp are the one academic flourish (design: "the serif is used
+   only on the printable Statement of result" and its on-screen card). */
+.results-slip-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:18px 20px;border-bottom:2px solid var(--color-text)}
+.results-slip-head h2{margin:0;font-family:var(--font-display,Georgia,serif);font-size:1.35rem}
+.results-slip-head p{margin:2px 0 0;font-size:.8rem;color:var(--color-text-muted)}
+.results-stamp{display:grid;justify-items:center;margin:0;padding:6px 12px 5px;transform:rotate(-6deg);border:2.5px solid var(--color-info-text);outline:1px solid var(--color-info-text);outline-offset:3px;border-radius:4px;color:var(--color-info-text);text-transform:uppercase;text-align:center;line-height:1.2}
+.results-stamp strong{font-size:.9rem;font-weight:800;letter-spacing:.06em}
+.results-stamp span{font-size:.55rem;font-weight:700;letter-spacing:.14em}
+.results-pills{display:flex;flex-wrap:wrap;gap:6px;padding:12px 20px;border-bottom:1px solid var(--color-border-subtle)}
+.main-content .results .results-pills a{min-height:40px;padding:5px 13px;border:1px solid var(--color-border-subtle);background:var(--color-surface);color:var(--color-text);font-size:.8rem;font-weight:600}
+.main-content .results .results-pills a:hover{border-color:var(--color-border-control)}
+.main-content .results .results-pills a[aria-current="page"]{background:var(--color-text);border-color:var(--color-text);color:var(--color-surface)}
+.results-table{width:100%;border-collapse:collapse;font-size:.85rem;font-variant-numeric:tabular-nums}
+.results-table th,.results-table td{padding:9px 20px;border-bottom:1px solid var(--color-border-subtle);text-align:left}
+.results-table thead th{white-space:nowrap;font-size:.75rem;font-weight:600;color:var(--color-text-muted)}
+.results-table tbody th{font-weight:700}
+.results-table .is-num{text-align:right}
+.results-table .is-mid{text-align:center}
+.results-table tfoot th,.results-table tfoot td{font-weight:700;border-bottom:0;background:var(--color-surface-raised)}
+.results-grade{display:inline-grid;place-items:center;min-width:26px;height:22px;padding:0 6px;border-radius:6px;font-weight:700;font-size:.75rem;background:var(--color-surface-raised);color:var(--color-text)}
+.results-grade.grade-a{background:var(--color-success-bg);color:var(--color-success-text)}
+.results-grade.grade-b{background:var(--color-info-bg);color:var(--color-info-text)}
+.results-grade.grade-c,.results-grade.grade-d{background:var(--color-warning-bg);color:var(--color-warning-text)}
+.results-grade.grade-e,.results-grade.grade-f{background:var(--color-error-bg);color:var(--color-error-text)}
+.results-grade.is-open{font-weight:600;color:var(--color-text-muted)}
+.results-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:16px;align-items:center;padding:16px 20px}
+.results-totals p{margin:0;display:grid}
+.results-totals span{font-size:.75rem;color:var(--color-text-muted)}
+.results-totals strong{font-size:1.65rem;font-weight:750;letter-spacing:-.02em;line-height:1.2;font-variant-numeric:tabular-nums}
+.results-totals .is-accent{color:var(--color-primary)}
+
+/* GPA history: a small line of semester GPAs (dots) with the First Class line dashed. */
+.results-history{padding:14px 18px}
+.results-history svg{display:block;width:100%;height:auto;overflow:visible}
+.results-line{fill:none;stroke:var(--color-primary);stroke-width:2.5;stroke-linejoin:round}
+.results-line-band{stroke:var(--color-border-control);stroke-dasharray:3 4}
+.results-dot{fill:var(--color-surface);stroke:var(--color-primary);stroke-width:2}
+.results-history-labels{display:flex;justify-content:space-between;gap:8px;margin:6px 0 0;padding:0;list-style:none;font-size:.72rem;color:var(--color-text-muted)}
+
+/* What if: segmented grade pickers; the form posts to the What-if simulator (nothing is saved). */
+.results-whatif{display:grid;gap:10px;padding:14px 18px}
+.results-whatif-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0;padding:0;border:0;min-width:0}
+.results-whatif-row legend{float:left;padding:0;font-size:.85rem;font-weight:600}
+.results-seg{display:flex;margin-left:auto;border:1px solid var(--color-border-control);border-radius:8px;overflow:hidden}
+.results-seg label{position:relative;display:block;margin:0;cursor:pointer}
+.results-seg input{position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);border:0;white-space:nowrap}
+.results-seg span{display:block;min-width:26px;padding:4px 0;text-align:center;font-size:.75rem;font-weight:650;color:var(--color-text-muted)}
+.results-seg label+label span{border-left:1px solid var(--color-border-subtle)}
+.results-seg input:checked+span{background:var(--color-primary);color:var(--color-on-primary)}
+.results-seg input:focus-visible+span{outline:3px solid var(--color-focus);outline-offset:-3px}
+.results-whatif-note{margin:0;font-size:.78rem;color:var(--color-text-muted)}
+.results-whatif .button{justify-self:start}
+.results-newcgpa{margin:0 0 14px;padding:12px 14px;border-radius:10px;background:var(--color-success-bg);color:var(--color-success-text)}
+.results-newcgpa strong{font-size:1.25rem}
+.results-newcgpa small{display:block;opacity:.85}
+.results-scale a{white-space:nowrap}
+.results-scale{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 18px;font-size:.8rem;color:var(--color-text-muted)}
+.results-more{margin:0;font-size:.85rem;color:var(--color-text-muted)}
+
+@media (max-width:1100px){.results-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){
+  .results-heading{align-items:flex-start}
+  .results-slip-head{flex-direction:column}
+  .results-totals{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .results-totals .button{grid-column:1/-1;justify-self:start}
+  .results-table th,.results-table td{padding:8px 14px}
+  .results-intro{flex-direction:column;align-items:flex-start}
+  .results-tabs{flex-wrap:wrap;overflow:visible}
+}
+@media print{.results-tabs,.results-actions,.results-side{display:none}}

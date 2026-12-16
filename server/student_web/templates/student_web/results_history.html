@@ -1,0 +1,4 @@
+{% extends 'accounts/base.html' %}
+{% block title %}History · Results · UniCommand{% endblock %}
+{% block extra_styles %}{% load static %}<link rel="stylesheet" href="{% static 'student_web/standing.css' %}"><link rel="stylesheet" href="{% static 'student_web/results.css' %}">{% endblock %}
+{% block content %}<div class="results">{% include 'student_web/components/results_header.html' with tab='history' %}<section class="panel"><h2>Semester GPA</h2>{% include 'student_web/components/gpa_chart.html' %}{% include 'student_web/components/performance.html' %}<div class="explanation"><h3>How to read your results</h3><p>{{ scale.letters|default:'A=5, B=4, C=3, D=2, E=1 and F=0' }}. F contributes attempted credits; an ungraded course contributes neither points nor attempted credits. Overall CGPA uses all attempted credits, rather than averaging semester GPAs.</p><p>Semesters are shown in the order of your Semesters page.</p></div></section></div>{% endblock %}

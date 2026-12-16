@@ -1111,3 +1111,33 @@ With the owner's standing approval to finish UniCommand 2.0 (16 December 2026):
 - Tests that checked the removed panels now check the same facts on the Home cards (same values,
   owner isolation, ordering and accessibility checks); `tools/test_dashboard_browser.py` now renders
   Home with the real `home_view` and inlines `home.css`.
+
+## Results hub (UniCommand 2.0, phase 2)
+
+Results is one area with five tabs, built to the owner-approved design in `docs/design/unicommand-2.0/`.
+The tabs are plain links (they work without JavaScript) shared by every Results page
+(`components/results_header.html`), with **Grading scale** and **Download statement** beside the heading.
+
+| Tab | Address | What it shows |
+|---|---|---|
+| Statement of result | `/performance/` | One semester's saved grades as a statement: code, title, units, grade, points, unit × points, the semester total, semester GPA, CGPA and total units. Pills choose the semester (`?semester=<id>`; another student's or an unknown id answers 400). The default is the last semester, in the student's own Semesters order, with a saved grade. A stamp names the class band of the current CGPA. Beside it: GPA history (a small line, with the First Class line dashed), a "What if…" card, the grade scale, and below, "Where you stand". |
+| CGPA calculator | `/performance/calculator/` | The four totals, the step-by-step working for every semester and the grade scale (moved from the old overview, unchanged). |
+| What-if simulator | `/predictor/` | The GPA Predictor, unchanged, plus one new line after a calculation: **New CGPA would be X**, using the saved grades plus the grades picked for courses that are not graded yet, and whether that is still the same class. Picks for already-graded courses still change only the "selected courses" result. |
+| Target planner | `/planner/` | The Target CGPA Planner, unchanged. |
+| History | `/performance/history/` | The semester GPA bar chart and table (moved from the old overview, unchanged). |
+
+Rules kept:
+
+- The Statement, calculator and history read saved grades only, through the same `course_breakdown` and
+  `academic_summary` helpers as before (first valid record per code, ungraded never counted). The Statement
+  never works out a hypothetical grade: its "What if…" card is a form that **posts to the What-if simulator**,
+  which shows the result and saves nothing.
+- The "What if…" card lists up to five ungraded courses of the semester shown, or, if it has none, of the
+  last semester that still has one; the full simulator lists them all.
+- The statement table is a `.stack` table, so phones show one card per course with no sideways scrolling.
+- `results.css` uses only the shared colour tokens, so dark mode comes from `theme-dark.css`. Links keep the
+  site's 40px pill look; the tabs are 40px tall.
+- Test changes approved with this layout: `test_standing` and `test_grading_scale` read the chart from
+  History and the working from the CGPA calculator (the same assertions); the browser fixtures build the
+  Statement with `statement_context`, and the phone check for the working and scale tables uses the
+  calculator page. New: `web_tests/test_results_hub.py`.

@@ -21,7 +21,7 @@ from academic_logic import (CLASS_NAMES, DEFAULT_CLASS_BANDS, GRADE_POINTS, acad
 from academics import queries, services
 from academics.ownership import OwnershipRequired
 from accounts.views import student_required
-from . import charts, data, export, forms, search, study_plan
+from . import charts, data, export, forms, results, search, study_plan
 from .upload_validation import describe_size
 from .data import present
 from .context import DISPLAY_COOKIE, display_theme
@@ -510,8 +510,47 @@ def assignment_status(request, identity, identifier):
 
 @protected()
 def overview(request, identity):
+    """Results · Statement of result: one semester's saved grades as a statement, with the GPA history,
+    a "What if" card that only sends picks to the What-if simulator, and where the CGPA stands. Read-only."""
     workspace = data.standing(identity)
-    return render(request, 'student_web/overview.html', {**workspace, **standing_context(workspace)})
+    context = statement_context(workspace, request.GET.get('semester', ''))
+    if context is None:
+        return error_page(request, 'Semester not found', 'Choose one of your semesters on the Results page.', 400)
+    return render(request, 'student_web/overview.html', context)
+
+
+def statement_context(workspace, selected=''):
+    """Everything the Statement of result page shows, or None when `selected` is not one of the student's
+    semesters. Built only from saved grades; the "What if" form is sent to the What-if simulator."""
+    context = {**workspace, **standing_context(workspace)}
+    statement = results.statement(workspace, context['breakdown'], selected)
+    if statement is None:
+        return None
+    shown = statement['semester']['semester'] if not statement['empty'] else ''
+    what_if_semester, every_open = results.what_if_courses(workspace, shown)
+    what_if = every_open[:results.WHAT_IF_LIMIT]
+    bands, custom = _bands_of(workspace.get('profile'))
+    policy = workspace.get('policy', LEGACY_POLICY)
+    form = forms.PredictorForm(courses=what_if, policy=policy) if what_if else None
+    return {**context, 'statement': statement, 'bands_custom': custom,
+            'history': results.history_line(workspace['summary'], policy.maximum, bands[0] if bands else None),
+            'what_if': [{'course': c, 'field': form['grade_' + c.pk.hex]} for c in what_if],
+            'what_if_more': max(len(every_open) - results.WHAT_IF_LIMIT, 0),
+            'what_if_semester': what_if_semester, 'what_if_label': workspace['labels'].get(what_if_semester)}
+
+
+@protected()
+def results_calculator(request, identity):
+    """Results · CGPA calculator: the step-by-step working behind the saved CGPA. Read-only."""
+    workspace = data.standing(identity)
+    return render(request, 'student_web/results_calculator.html', {**workspace, **standing_context(workspace)})
+
+
+@protected()
+def results_history(request, identity):
+    """Results · History: each semester's GPA as a chart and a table, in the student's own order. Read-only."""
+    workspace = data.standing(identity)
+    return render(request, 'student_web/results_history.html', {**workspace, **standing_context(workspace)})
 
 
 def class_bands(identity):
@@ -602,6 +641,21 @@ def predictor(request, identity):
                       if form.cleaned_data['grade_' + c.pk.hex]}
             records = [row for row in workspace['records'] if row['code'] in grades]
             result = data.present(predicted_summary(records, grades, policy=workspace['policy']), workspace['labels'])
+            # Results hub: the CGPA if the student got these grades in the courses still ungraded (saved grades
+            # stay as they are). Computed here, on the what-if page, and never saved.
+            picks = {code: grade for code, grade in grades.items()
+                     if any(row['code'] == code and not row['grade'] for row in workspace['records'])}
+            if picks:
+                combined = [{**row, 'grade': picks.get(row['code'], row['grade'])} if not row['grade'] else row
+                            for row in workspace['records']]
+                new_cgpa = academic_summary(combined, policy=workspace['policy'])['gpa']
+                bands, _ = _bands_of(workspace['profile'])
+                result['new_cgpa'] = new_cgpa
+                if bands and new_cgpa is not None:
+                    saved = workspace['summary']['gpa']
+                    result['new_class'] = class_standing(new_cgpa, bands, policy=workspace['policy'])['current']
+                    result['new_class_same'] = saved is not None and result['new_class'] == class_standing(
+                        saved, bands, policy=workspace['policy'])['current']
         else:
             status = 400
     rows, live = [], None
@@ -619,7 +673,7 @@ def predictor(request, identity):
     return render(request, 'student_web/predictor.html', {'form': form, 'filter': selector, 'result': result,
                   'note': note, 'available': available, 'scale': workspace['scale'], 'rows': rows, 'live': live,
                   'tabs': semester_tabs(workspace['semesters'], selected),
-                  'saved_cgpa': workspace['summary']['gpa']}, status=status)
+                  'saved_cgpa': workspace['summary']['gpa'], 'results_tab': 'predictor'}, status=status)
 
 
 @protected(('GET', 'POST'))

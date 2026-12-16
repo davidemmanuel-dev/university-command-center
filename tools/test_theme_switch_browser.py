@@ -27,7 +27,7 @@ def fields(body):
     for name, value in re.findall(r'name="([^"]+)"\r\n\r\n([^\r]*)', body or ''):
         found.setdefault(name, []).append(value)
     return found
-DARK_BG = 'rgb(11, 16, 14)'
+DARK_BG = 'rgb(17, 17, 17)'  # charcoal dark mode (owner's choice, Dec 2026); was rgb(11, 16, 14)
 
 
 def page_html(theme=None):

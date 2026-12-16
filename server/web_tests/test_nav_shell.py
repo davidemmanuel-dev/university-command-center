@@ -22,10 +22,9 @@ class SidebarTests(WebsiteCase):
         nav = html[html.index('<nav aria-label="Primary navigation">'):html.index('</nav>')]
         names = re.findall(r'<span>([^<]+)</span></a>', nav)
         # Only the current area (Courses) lists its own pages; the phone menu keeps every link.
-        self.assertEqual(names, ['Command Centre', 'GPA &amp; Planner', 'Courses', 'Semesters', 'Assignments',
-                                 'Timetable', 'AI Study Hub', 'Materials', 'Settings'])
-        self.assertEqual(html.count('class="nav-icon icon-'), 7)
-        self.assertEqual(html.count(' nav-sub'), 2)
+        self.assertEqual(names, ['Home', 'Results', 'Courses', 'Semesters', 'Planner', 'Study', 'Settings'])  # UniCommand 2.0 navigation (owner's choice, Dec 2026)
+        self.assertEqual(html.count('class="nav-icon icon-'), 6)
+        self.assertEqual(html.count(' nav-sub'), 1)
         self.assertIn('<a class="nav-link active" href="/courses/" aria-current="page"><i class="nav-icon icon-courses"', html)
         self.assertNotIn('<svg', html)  # icons are CSS masks, so pages keep their own <svg> count
 
@@ -51,7 +50,7 @@ class SidebarTests(WebsiteCase):
         self.assertRegex(dashboard, r'<strong>Level \d+: [^<]+</strong><span>\d+ XP')
         other = sidebar(self.client_a.get(reverse('student_web:course-list')).content.decode())
         self.assertIn('class="level-badge is-quiet"', other)
-        self.assertIn('See them on your Command Centre', other)
+        self.assertIn('See them on your dashboard', other)  # UniCommand 2.0 navigation (owner's choice, Dec 2026)
         # Logout stays the last control in the sidebar (keyboard order).
         self.assertLess(other.index('level-badge'), other.index('logout-button'))
 
@@ -100,7 +99,7 @@ class DockTests(WebsiteCase):
         html = self.client_a.get(reverse('student_web:overview')).content.decode()
         bar = html[html.index('<nav class="tabbar"'):]
         bar = bar[:bar.index('</nav>')]
-        self.assertIn('<span>Grades</span><span class="sr-only"> (current page)</span>', bar)
+        self.assertIn('<span>Results</span><span class="sr-only"> (current page)</span>', bar)  # UniCommand 2.0 navigation (owner's choice, Dec 2026)
         self.assertEqual(bar.count('(current page)'), 1)
         self.assertNotIn('aria-current', bar)
 
@@ -123,11 +122,29 @@ class DrawerTests(WebsiteCase):
         drawer = drawer[drawer.index('<div class="drawer" id="mobile-drawer">'):]
         nav = drawer[drawer.index('<nav aria-label="Mobile navigation">'):drawer.index('</nav>')]
         self.assertEqual(re.findall(r'<a href="[^"]+"(?: aria-current="page")?>([^<]+)</a>', nav),
-                         ['Dashboard', 'GPA &amp; CGPA', 'What-If Predictor', 'Target CGPA Planner', 'Courses', 'Semesters',
-                          'Assignments', 'Timetable', 'Study planner', 'Mistake Bank', 'Materials', 'Search notes', 'Settings'])
+                         ['Home', 'Results', 'What-If Predictor', 'Target CGPA Planner', 'Courses', 'Semesters',
+                          'Timetable', 'Assignments', 'Study planner', 'Materials', 'Mistake Bank', 'Search notes', 'Settings'])  # UniCommand 2.0 navigation (owner's choice, Dec 2026)
         self.assertEqual(re.findall(r'nav-group" aria-hidden="true">([^<]+)</p>', nav),
-                         ['Grades', 'Records', 'Planning', 'AI Study Hub', 'Account'])
+                         ['Results', 'Courses', 'Planner', 'Study', 'Account'])
         self.assertLess(nav.index('Settings</a>'), nav.index('>Logout</button>'))
         self.assertIn('<form class="theme-switch drawer-theme" method="post"', drawer)
         self.assertLess(drawer.index('</nav>'), drawer.index('drawer-theme'))
         self.assertIn('<p class="drawer-brand">', drawer)  # brand is text, not a link, so Tab goes straight to the pages
+
+
+class FiveSectionTests(WebsiteCase):
+    """UniCommand 2.0 (owner's choice, Dec 2026): every page belongs to one of five sections, and on a
+    phone the section's tab stays highlighted on all of its pages."""
+    SECTIONS = {'Home': ('dashboard',), 'Results': ('overview', 'predictor', 'planner'),
+                'Courses': ('course-list', 'semester-list'), 'Planner': ('timetable', 'assignment-list', 'study-plans'),
+                'Study': ('material-list', 'mistakes', 'material-search')}
+
+    def test_each_page_lights_up_its_section_tab(self):
+        self.login()
+        for tab, pages in self.SECTIONS.items():
+            for name in pages:
+                with self.subTest(page=name):
+                    html = self.client_a.get(reverse('student_web:' + name)).content.decode()
+                    bar = html[html.index('<nav class="tabbar"'):]
+                    bar = bar[:bar.index('</nav>')]
+                    self.assertEqual(re.findall(r'class="is-current"><i [^>]+></i><span>(\w+)</span>', bar), [tab])

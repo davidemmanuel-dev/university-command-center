@@ -37,19 +37,21 @@ def navigation(request):
         # (route, label, side, icon, group). "label" is used in the phone drawer and the page title bar;
         # "side" is the shorter name in the desktop sidebar. Links without an icon are indented under
         # the link above them. A group caption is shown in the phone drawer above the first link of each group.
+        # UniCommand 2.0 (owner's choice, December 2026): five sections - Home, Results, Courses, Planner and
+        # Study - each holding its existing pages; Settings stays last.
         for name, label, side, icon, group in (
-            ('dashboard', 'Dashboard', 'Command Centre', 'home', ''),
-            ('overview', 'GPA & CGPA', 'GPA & Planner', 'grades', 'Grades'),
-            ('predictor', 'What-If Predictor', 'What-If Predictor', '', 'Grades'),
-            ('planner', 'Target CGPA Planner', 'Target CGPA Planner', '', 'Grades'),
-            ('course-list', 'Courses', 'Courses', 'courses', 'Records'),
-            ('semester-list', 'Semesters', 'Semesters', '', 'Records'),
-            ('assignment-list', 'Assignments', 'Assignments', '', 'Records'),
-            ('timetable', 'Timetable', 'Timetable', 'plan', 'Planning'),
-            ('study-plans', 'Study planner', 'Study planner', '', 'Planning'),
-            ('mistakes', 'Mistake Bank', 'AI Study Hub', 'ai', 'AI Study Hub'),
-            ('material-list', 'Materials', 'Materials', 'materials', 'AI Study Hub'),
-            ('material-search', 'Search notes', 'Search notes', '', 'AI Study Hub'),
+            ('dashboard', 'Home', 'Home', 'home', ''),
+            ('overview', 'Results', 'Results', 'grades', 'Results'),
+            ('predictor', 'What-If Predictor', 'What-If Predictor', '', 'Results'),
+            ('planner', 'Target CGPA Planner', 'Target CGPA Planner', '', 'Results'),
+            ('course-list', 'Courses', 'Courses', 'courses', 'Courses'),
+            ('semester-list', 'Semesters', 'Semesters', '', 'Courses'),
+            ('timetable', 'Timetable', 'Planner', 'plan', 'Planner'),
+            ('assignment-list', 'Assignments', 'Assignments', '', 'Planner'),
+            ('study-plans', 'Study planner', 'Study planner', '', 'Planner'),
+            ('material-list', 'Materials', 'Study', 'study', 'Study'),
+            ('mistakes', 'Mistake Bank', 'Mistake Bank', '', 'Study'),
+            ('material-search', 'Search notes', 'Search notes', '', 'Study'),
             ('settings', 'Settings', 'Settings', 'settings', 'Account'),
         ):
             url = reverse('student_web:' + name)
@@ -68,11 +70,15 @@ def navigation(request):
             head = max(i for i in range(index) if items[i]['icon'])
             end = next((i for i in range(head + 1, len(items)) if items[i]['icon']), len(items))
             item['shown'] = any(other['active'] for other in items[head:end])
-    # The phone's bottom tab bar: four of the same links, with the same "current page" rule.
+    # The phone's bottom tab bar: the five sections, with the same "current page" rule.
     by_label = {item['label']: item for item in items}
-    tabbar = [{**by_label[label], 'tab': tab, 'icon': icon} for label, tab, icon in (
-        ('Dashboard', 'Home', 'home'), ('GPA & CGPA', 'Grades', 'grades'),
-        ('Materials', 'Study', 'study'), ('Study planner', 'Plan', 'plan')) if label in by_label]
+    # A tab is current on every page of its section (e.g. Planner on Assignments and Study planner).
+    section_active = {item['group']: True for item in items if item['active'] and item['group']}
+    tabbar = [{**by_label[label], 'tab': tab, 'icon': icon,
+               'active': by_label[label]['active'] or section_active.get(by_label[label]['group'], False)}
+              for label, tab, icon in (
+        ('Home', 'Home', 'home'), ('Results', 'Results', 'grades'), ('Courses', 'Courses', 'courses'),
+        ('Timetable', 'Planner', 'plan'), ('Materials', 'Study', 'study')) if label in by_label]
     return {'website_enabled': enabled, 'workspace_authenticated': authenticated,
             'navigation': items, 'tabbar': tabbar,
             'page_section': next((item['label'] for item in items if item['active']), ''),

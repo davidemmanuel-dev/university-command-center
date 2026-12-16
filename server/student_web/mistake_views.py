@@ -79,7 +79,7 @@ def save(request, identity, identifier):
 @protected()
 def bank(request, identity):
     rows = _rows(identity)
-    return render(request, 'student_web/mistakes.html', {'rows': rows, 'limit': MAX_MISTAKES_PER_STUDENT,
+    return render(request, 'student_web/mistakes.html', {'study_tab': 'mistakes', 'rows': rows, 'limit': MAX_MISTAKES_PER_STUDENT,
                                                           'practice_size': min(len(rows), PRACTICE_SIZE)})
 
 

@@ -242,3 +242,5 @@ owner-only through queries.course_page in one signed transaction.
 Planner (UniCommand 2.0, owner's choice): academics_assignment.priority is high/normal/low (db default 'normal',
 check constraint); it only orders and marks assignments, no calculation reads it. Keep it in Download my data
 and the privacy notice. The month view (/timetable/month/) only reads, through queries.planner_month.
+Study centre (UniCommand 2.0, owner's choice): /study/ is owner-only and only reads, through
+queries.study_hub in one signed transaction; it stores nothing new. Practice exams need their own reviewed task.

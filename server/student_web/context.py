@@ -49,7 +49,8 @@ def navigation(request):
             ('timetable', 'Timetable', 'Planner', 'plan', 'Planner'),
             ('assignment-list', 'Assignments', 'Assignments', '', 'Planner'),
             ('study-plans', 'Study planner', 'Study planner', '', 'Planner'),
-            ('material-list', 'Materials', 'Study', 'study', 'Study'),
+            ('study', 'Study centre', 'Study', 'study', 'Study'),
+            ('material-list', 'Materials', 'Materials', '', 'Study'),
             ('mistakes', 'Mistake Bank', 'Mistake Bank', '', 'Study'),
             ('material-search', 'Search notes', 'Search notes', '', 'Study'),
             ('settings', 'Settings', 'Settings', 'settings', 'Account'),
@@ -78,7 +79,7 @@ def navigation(request):
                'active': by_label[label]['active'] or section_active.get(by_label[label]['group'], False)}
               for label, tab, icon in (
         ('Home', 'Home', 'home'), ('Results', 'Results', 'grades'), ('Courses', 'Courses', 'courses'),
-        ('Timetable', 'Planner', 'plan'), ('Materials', 'Study', 'study')) if label in by_label]
+        ('Timetable', 'Planner', 'plan'), ('Study centre', 'Study', 'study')) if label in by_label]
     return {'website_enabled': enabled, 'workspace_authenticated': authenticated,
             'navigation': items, 'tabbar': tabbar,
             'page_section': next((item['label'] for item in items if item['active']), ''),

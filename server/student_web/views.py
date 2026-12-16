@@ -325,7 +325,32 @@ def material_list(request, identity):
     storage = services.materials.storage(identity)
     rows = [{'material': item, 'course': courses.get(item.course_id), 'stored': item.pk in storage['ids']}
             for item in services.materials.list(identity)]
-    return render(request, 'student_web/materials.html', {'rows': rows, 'storage': storage})
+    return render(request, 'student_web/materials.html', {'rows': rows, 'storage': storage, 'study_tab': 'materials'})
+
+
+@protected()
+def study_centre(request, identity):
+    """The Study centre (UniCommand 2.0, "help me learn"): study tools, the revision schedule for the next seven
+    days, exams ahead and progress (streak, topics done, AI use today, mistake bank). It only reads."""
+    today = timezone.localdate()
+    hub = queries.study_hub(identity, today)
+    plans = hub['plans']
+    topics_total, topics_done = sum(p.topic_count for p in plans), sum(p.done_count for p in plans)
+    panel = hub['panel']
+    names = dict(forms.AI_TOOL_CHOICES)
+    for item in panel['recent']:
+        item['tool_name'] = names.get(item['tool'], item['tool'])
+    return render(request, 'student_web/study.html', {
+        'study_tab': 'overview', 'today': today, 'streak': data.study_streak(hub['days'], today),
+        'plans': plans, 'topics_total': topics_total, 'topics_done': topics_done,
+        'topics_percent': round(100 * topics_done / topics_total) if topics_total else 0,
+        'behind': hub['behind'], 'topics': hub['topics'], 'more_topics': hub['more_topics'],
+        'materials': hub['materials'], 'more_materials': hub['more_materials'], 'mistakes': hub['mistakes'],
+        'recent': panel['recent'], 'used_today': panel['used_today'], 'daily_limit': panel['daily_limit'],
+        'tools': [{'key': key, 'label': label, 'count': hub['per_tool'].get(key, 0), 'about': about}
+                  for key, label, about in (('quiz', 'Quiz', 'Test yourself with questions from your notes.'),
+                                            ('flashcards', 'Flashcards', 'Turn a file into cards to revise.'),
+                                            ('summary', 'Summary', 'The key points of a file, short.'))]})
 
 
 @protected()
@@ -480,7 +505,7 @@ def timetable_month(request, identity):
 def material_search(request, identity):
     """Find words in all of the student's own study files (their saved text)."""
     form = forms.MaterialSearchForm(request.GET if request.GET else None)
-    context = {'form': form, 'results': None}
+    context = {'form': form, 'results': None, 'study_tab': 'search'}
     if not request.GET:
         return render(request, 'student_web/material_search.html', context)
     if not form.is_valid():

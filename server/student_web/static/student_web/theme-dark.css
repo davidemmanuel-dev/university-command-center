@@ -73,3 +73,6 @@
 body:has(.command-centre) { --canvas:#111111; --color-canvas:#111111; }
 /* Timetable study blocks in the dark (timetable.css). */
 :root { --tt-teal:#14211F; --tt-teal-edge:#2E6B64; --tt-teal-ink:#8ED8CF; }
+/* Home's next-step card: charcoal with a green label (UniCommand 2.0 dark mode), not dark green. */
+.home { --home-next-bg:#1F1F1F; --home-next-line:#3D3D3D; --home-next-label:#4CC38A; }
+.home-next { border-color:#2E2E2E; }

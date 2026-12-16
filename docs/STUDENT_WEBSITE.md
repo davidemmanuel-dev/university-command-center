@@ -1057,3 +1057,28 @@ named in the privacy notice. Nothing is sold yet: payments need a separate revie
 The owner counts the waitlist in the Supabase SQL editor (`SELECT count(*) FROM academics_prowaitlist;`)
 and, when Pro opens, exports the email addresses by joining it to `accounts_student` there, never through
 the website.
+
+## Home (UniCommand 2.0, step 3)
+
+The dashboard now opens with **Home**, built to the owner-approved design in
+`docs/design/unicommand-2.0/` (phase 1). It answers one question, "what do I do now?":
+
+- **Your next step**: the most pressing real thing, in this order: create a semester, add a course,
+  clear overdue work, finish work due today, the class on now or next, today's study topic, work due
+  tomorrow, the next deadline. Up to two more follow as "Then ..." links. Work due today or tomorrow
+  has a **Mark as done** button: a normal form (no JavaScript) posting to the existing assignment
+  status page with `back=home`, the only extra value that form accepts, so the student returns to Home.
+- **Academic standing**: the actual CGPA on the student's own scale as a gauge, their class band, and
+  the gap to the next band up (rounded up, as on "Where you stand"), or the line to keep in the top band.
+  No CGPA is shown until a course has a grade; ungraded courses never count as F.
+- **Today** (classes marked Done, Now or Next, plus today's study topics), **Upcoming assignments**
+  (the same five pending items as before), **Study progress** (days studied in the last seven and
+  today's own tasks), **Next 7 days** (course codes with work due each day; titles stay in the
+  five-item list) and **Study centre** links with today's AI use.
+
+Everything comes from records the dashboard already reads (`student_web.data.home_view`): no new query,
+nothing stored, no hypothetical grade. Styles are in `home.css` (shared colour tokens only; the dark
+next-step card is charcoal with a green label, in `theme-dark.css`). The older dashboard blocks stay
+below under "More detail" for now, because their tests are part of the preserved history; XP and level
+text are smaller and quieter. Removing the duplicates is a later step that needs the owner's approval
+to update those tests. Tests: `web_tests.test_home`.

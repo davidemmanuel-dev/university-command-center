@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><style>:root{--bg:#F5F7F6;--surface:#FFFFFF;--raised:#F0F3F1;--ink:#101C18;--ink2:#3E4C47;--muted:#66756F;--line:#E2E8E5;--line2:#CCD6D1;
+--brand:#0B4D3B;--brand-ink:#FFFFFF;--accent:#047857;--accent-soft:#E2F3EB;--progress:#10B981;--focus:#047857;
+--danger:#B42318;--danger-soft:#FDECEA;--warn:#9A5B00;--warn-soft:#FDF1DC;--info:#1D4ED8;--info-soft:#E7EEFD;
+--c1:#2563EB;--c2:#7C3AED;--c3:#0E9F8E;--c4:#D97706;--c5:#DB2777;--c6:#4D7C0F;--c7:#0E7490;--c8:#B45309;--shadow:0 1px 2px rgba(16,28,24,.05),0 1px 1px rgba(16,28,24,.03)}*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+.logo{width:28px;height:28px;display:block}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.ch{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+.ch h2{font-size:14.5px;font-weight:650;letter-spacing:-.005em}.ch .m{font-size:12.5px;color:var(--muted)}.ch a{font-size:12.5px;color:var(--accent);font-weight:600}
+.lbl{font-size:12px;color:var(--muted);font-weight:500}
+.btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;border-radius:8px;font-weight:600;font-size:13px;border:1px solid transparent;white-space:nowrap}
+.btn.p{background:var(--brand);color:var(--brand-ink)}.btn.s{background:var(--surface);color:var(--ink);border-color:var(--line2)}.btn.g{color:var(--ink2)}
+.kbd{font-size:11px;color:var(--muted);border:1px solid var(--line2);border-radius:5px;padding:0 5px}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.t-red{background:var(--danger-soft);color:var(--danger)}.t-warn{background:var(--warn-soft);color:var(--warn)}.t-ok{background:var(--accent-soft);color:var(--accent)}.t-info{background:var(--info-soft);color:var(--info)}.t-n{background:var(--raised);color:var(--muted)}
+.cdot{display:inline-block;width:8px;height:8px;border-radius:3px;background:var(--c);flex:none}
+.sample{position:fixed;right:14px;top:12px;font-size:11px;font-weight:600;color:var(--warn);background:var(--warn-soft);border-radius:999px;padding:3px 10px}
+
+body{width:390px}.top{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:var(--surface);border-bottom:1px solid var(--line)}.top .b{display:flex;gap:8px;align-items:center;font-weight:750;font-size:15px}
+.av{width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700;font-size:12px}
+main{padding:14px 12px 100px;display:grid;gap:12px}h1{font-size:21px;font-weight:700;letter-spacing:-.02em;padding:0 4px}.sub{font-size:12.5px;color:var(--muted);padding:0 4px;margin-top:-8px}
+.next{background:var(--brand);border-color:var(--brand);color:#fff;padding:16px;display:grid;gap:8px}.next .lbl{color:#A7DCC6}.next h2{font-size:17px;line-height:1.3;font-weight:700}.next .btn{justify-content:center;height:38px}.next .btn.p{background:#fff;color:#0B4D3B}
+.perf{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;padding:14px 16px}.gw{position:relative;width:130px}.gw .v{position:absolute;left:0;right:0;top:32px;text-align:center}.gw b{display:block;font-size:26px;font-weight:750;letter-spacing:-.03em;line-height:1}.gw small{font-size:10.5px;color:var(--muted)}
+.list{list-style:none}.list li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 16px;border-top:1px solid var(--line)}.list li:first-child{border-top:0}.list b{display:block;font-size:13.5px;font-weight:600}.list small{font-size:12px;color:var(--muted)}
+.bar{width:3px;height:30px;border-radius:2px;background:var(--c)}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:10px 12px}.wk div{text-align:center;padding:6px 0;border-radius:8px;font-size:11px;color:var(--muted)}.wk div b{display:block;color:var(--ink);font-size:12.5px}.wk .t{background:var(--accent-soft)}.wk .t b{color:var(--accent)}
+.wk i{display:flex;justify-content:center;gap:2px;margin-top:4px;height:6px}.wk i span{width:5px;height:5px;border-radius:50%;background:var(--c)}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 6px 16px}
+.tabs a{text-align:center;font-size:11px;font-weight:600;color:var(--muted);padding:6px 0}.tabs a i{display:block;margin:0 auto 3px;width:20px;height:20px;border-radius:6px;border:1.8px solid currentColor}.tabs a.on{color:var(--accent)}
+</style></head><body><div class="top"><span class="b"><svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <rect width="32" height="32" rx="8" fill="#059669"/>
+  <rect x="1.5" y="1.5" width="29" height="29" rx="6.5" fill="#064E3B"/>
+  <path d="M16 5.75 25.75 9.5 16 13.25 6.25 9.5z" fill="#34D399"/>
+  <path d="M25 9.75v4.5" fill="none" stroke="#34D399" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M6.75 16.75v4a3 3 0 0 0 6 0v-4M21.1 17.85a3.3 3.3 0 1 0 0 4.65" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M23.75 24.6h2.75" fill="none" stroke="#34D399" stroke-width="2.4" stroke-linecap="round"/>
+</svg>
+UniCommand</span><span class="av">T</span></div>
+<main><h1>Good morning, Tolu</h1><p class="sub">Wed 16 Dec · Exams in 23 days</p>
+<section class="card next"><p class="lbl">YOUR NEXT STEP</p><h2>Submit Lab report 3 (CSC 201). It was due Monday.</h2><a class="btn p">Mark as done</a></section>
+<section class="card"><div class="perf"><div class="gw"><svg viewBox="0 0 130 73.0" width="130" height="73.0" aria-hidden="true">
+<path d="M12.0 65.0 A53.0 53.0 0 0 1 118.0 65.0" fill="none" stroke="var(--raised)" stroke-width="12" stroke-linecap="round"/>
+<path d="M12.0 65.0 A53.0 53.0 0 0 1 116.9 54.1" fill="none" stroke="var(--progress)" stroke-width="12" stroke-linecap="round"/>
+<line x1="124.0" y1="45.8" x2="106.8" y2="51.4" stroke="var(--ink)" stroke-width="2"/></svg><div class="v"><b>4.67</b><small>CGPA / 5.00</small></div></div><div><span class="tag t-ok">First Class</span><p style="font-size:12.5px;color:var(--muted);margin-top:6px">Keep <b style="color:var(--ink)">3.92+</b> this semester to stay there.</p></div></div></section>
+<section class="card"><div class="ch"><h2>This week</h2><span class="m">1 late · 2 due</span></div>
+<div class="wk"><div><b>M</b>14<i><span style="--c:var(--c1)"></span></i></div><div><b>T</b>15<i><span style="--c:var(--c2)"></span><span style="--c:var(--danger)"></span></i></div><div class="t"><b>W</b>16<i><span style="--c:var(--c1)"></span><span style="--c:var(--c2)"></span></i></div><div><b>T</b>17<i><span style="--c:var(--c2)"></span></i></div><div><b>F</b>18<i><span style="--c:var(--c3)"></span></i></div><div><b>S</b>19<i><span style="--c:var(--c4)"></span></i></div><div><b>S</b>20<i></i></div></div>
+<ul class="list"><li><span class="bar" style="--c:var(--c1)"></span><div><b>CSC 201 · Lecture</b><small>08:00 · LT2</small></div><span class="tag t-ok">Now</span></li>
+<li><span class="bar" style="--c:var(--danger)"></span><div><b>Lab report 3</b><small>CSC 201</small></div><span class="tag t-red">Late</span></li>
+<li><span class="bar" style="--c:var(--c2)"></span><div><b>Problem set 5</b><small>MTH 202</small></div><span class="tag t-warn">Tomorrow</span></li></ul></section>
+</main><nav class="tabs"><a class="on"><i></i>Home</a><a><i></i>Results</a><a><i></i>Courses</a><a><i></i>Planner</a><a><i></i>Study</a></nav><span class="sample" style="top:60px">Sample data</span></body></html>

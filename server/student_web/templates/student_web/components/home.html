@@ -1,0 +1,73 @@
+{% load l10n %}{% with h=home %}{% comment %}UniCommand 2.0 Home (owner-approved design, December 2026): one question, "what now?".
+Every number comes from the student's saved records; nothing here is saved or predicted. Works without JavaScript.{% endcomment %}
+<section class="home" aria-labelledby="home-title">
+  <h2 id="home-title" class="sr-only">Home</h2>
+  <div class="home-top">
+    <article class="home-card home-next{% if h.step.tone %} is-{{ h.step.tone }}{% endif %}" aria-labelledby="home-next-h">
+      <p class="home-eyebrow">Your next step</p>
+      <h3 id="home-next-h">{{ h.step.title }}</h3>
+      <p class="home-detail">{{ h.step.detail }}</p>
+      <div class="home-actions">
+        {% if h.step.task %}<form method="post" action="{% url 'student_web:assignment-status' h.step.task.pk %}">{% csrf_token %}<input type="hidden" name="version" value="{{ h.step.task.record_version }}"><input type="hidden" name="completed" value="true"><input type="hidden" name="back" value="home"><button class="button" type="submit">Mark as done</button></form>
+        <a class="button secondary" href="{{ h.step.url }}">{{ h.step.action }}</a>
+        {% else %}<a class="button secondary" href="{{ h.step.url }}">{{ h.step.action }}</a>{% endif %}
+      </div>
+      {% if h.then %}<ul class="home-then" aria-label="After that">{% for item in h.then %}<li><a href="{{ item.url }}">Then · {{ item.title }}</a></li>{% endfor %}</ul>{% endif %}
+    </article>
+
+    <article class="home-card home-standing" aria-labelledby="home-standing-h">
+      <div class="home-head"><h3 id="home-standing-h">Academic standing</h3><a href="{% url 'student_web:overview' %}">Results <span aria-hidden="true">→</span></a></div>
+      {% if h.gauge %}{% localize off %}
+      <div class="home-gauge">
+        <svg viewBox="0 0 120 68" role="img" aria-label="CGPA {{ h.gauge.value|floatformat:2 }} out of {{ h.gauge.max|floatformat:2 }}"><path class="home-gauge-track" d="M10 62 A50 50 0 0 1 110 62" pathLength="100"/><path class="home-gauge-fill" d="M10 62 A50 50 0 0 1 110 62" pathLength="100" stroke-dasharray="{{ h.gauge.percent }} 100"/></svg>
+        <p class="home-cgpa"><strong>{{ h.gauge.value|floatformat:2 }}</strong><span>CGPA / {{ h.gauge.max|floatformat:2 }}</span></p>
+      </div>{% endlocalize %}
+      {% if h.gauge.band %}<p class="home-chip">{{ h.gauge.band }}</p>{% endif %}
+      <p class="home-target">{% if h.gauge.next %}<strong>{{ h.gauge.gap|floatformat:2 }}</strong> below {{ h.gauge.next }} ({{ h.gauge.next_low|floatformat:2 }}). <a href="{% url 'student_web:planner' %}">Plan the grades you need</a>{% elif h.gauge.band %}Keep your CGPA at <strong>{{ h.gauge.band_low|floatformat:2 }}</strong> or above to stay in {{ h.gauge.band }}.{% else %}<a href="{% url 'student_web:class-bands' %}">Add your class bands</a> to compare your CGPA with them.{% endif %}</p>
+      {% else %}<p class="home-empty">Your CGPA appears here once a course has a grade. Ungraded courses never count as F.</p>
+      <a class="button secondary" href="{% url 'student_web:quick-start' %}">Add grades in a minute</a>{% endif %}
+    </article>
+  </div>
+
+  <div class="home-row">
+    <article class="home-card" aria-labelledby="home-today-h">
+      <div class="home-head"><h3 id="home-today-h">Today</h3><span>{{ h.classes|length }} class{{ h.classes|length|pluralize:"es" }}</span></div>
+      {% if h.classes or h.topics %}<ul class="home-list">
+        {% for row in h.classes %}<li class="is-{{ row.state }}"><div><strong>{{ row.code }} · {{ row.kind }}</strong><span>{{ row.item.start_time|time:'H:i' }}–{{ row.item.end_time|time:'H:i' }}{% if row.item.venue %} · {{ row.item.venue }}{% endif %}</span></div>{% if row.state == 'now' %}<span class="home-pill is-ok">Now</span>{% elif row.state == 'next' %}<span class="home-pill">Next</span>{% elif row.state == 'done' %}<span class="home-pill is-muted">Done</span>{% endif %}</li>{% endfor %}
+        {% for topic in h.topics %}<li><div><a href="{{ topic.url }}"><strong>Study: {{ topic.title }}</strong></a><span>{{ topic.code }} study plan</span></div><span class="home-pill{% if topic.late %} is-soon{% endif %}">{% if topic.late %}Catch up{% else %}Planned{% endif %}</span></li>{% endfor %}
+      </ul>{% if h.more_topics %}<p class="home-note"><a href="{% url 'student_web:study-plans' %}">{{ h.more_topics }} more topic{{ h.more_topics|pluralize }} to study</a></p>{% endif %}
+      {% else %}<p class="home-empty">No classes or study topics today.</p><a href="{% url 'student_web:timetable' %}">Open your timetable</a>{% endif %}
+    </article>
+
+    <article class="home-card" aria-labelledby="home-upcoming-h">
+      <div class="home-head"><h3 id="home-upcoming-h">Upcoming assignments</h3><a href="{% url 'student_web:assignment-list' %}">All <span aria-hidden="true">→</span></a></div>
+      {% if h.overdue %}<p class="home-late"><a href="{% url 'student_web:assignment-list' %}?status=overdue">{{ h.overdue }} overdue</a></p>{% endif %}
+      {% if h.upcoming %}<ul class="home-list">{% for item in h.upcoming %}<li><div><a href="{{ item.url }}"><strong>{{ item.title }}</strong></a><span>{{ item.code }} · <time datetime="{{ item.date|date:'Y-m-d' }}">{{ item.date|date:'D j M' }}</time></span></div><span class="home-pill{% if item.soon %} is-soon{% endif %}">{{ item.when }}</span></li>{% endfor %}</ul>
+      {% else %}<p class="home-empty">Nothing due from today on.</p>{% if courses %}<a href="{% url 'student_web:assignment-create' %}">Add an assignment</a>{% endif %}{% endif %}
+    </article>
+
+    <article class="home-card" aria-labelledby="home-progress-h">
+      <div class="home-head"><h3 id="home-progress-h">Study progress</h3><a href="{% url 'student_web:study-plans' %}">Study plans <span aria-hidden="true">→</span></a></div>
+      <ul class="home-bars">{% for row in h.progress %}<li><p><span>{{ row.label }}</span><span>{{ row.done }} / {{ row.total }}</span></p><meter min="0" max="{{ row.total }}" value="{{ row.done }}" aria-label="{{ row.label }}: {{ row.done }} of {{ row.total }}">{{ row.done }} of {{ row.total }}</meter></li>{% endfor %}</ul>
+      <p class="home-note">{% if h.topics_open %}{{ h.topics_open }} study topic{{ h.topics_open|pluralize }} waiting for you.{% else %}No study topics waiting. <a href="{% url 'student_web:study-plan-create' %}">Make a study plan</a>{% endif %}</p>
+    </article>
+  </div>
+
+  <article class="home-card home-week" aria-labelledby="home-week-h">
+    <div class="home-head"><h3 id="home-week-h">Next 7 days</h3><span>{% if h.overdue %}<span class="home-pill is-late">{{ h.overdue }} late</span> {% endif %}<span class="home-pill">{{ h.week_due }} due</span></span></div>
+    <ol class="home-days">{% for day in h.strip %}<li{% if day.today %} class="is-today"{% endif %}><p><time datetime="{{ day.date|date:'Y-m-d' }}">{{ day.date|date:'D j' }}</time>{% if day.today %} · Today{% endif %}</p>
+      {% if day.today and day.classes %}<span class="home-chiplet">{{ day.classes }} class{{ day.classes|pluralize:"es" }}</span>{% endif %}
+      {% for code in day.codes %}<span class="home-chiplet is-due">{{ code }} due</span>{% empty %}{% if not day.today or not day.classes %}<span class="home-free">Free</span>{% endif %}{% endfor %}</li>{% endfor %}</ol>
+  </article>
+
+  <article class="home-card home-study" aria-labelledby="home-study-h">
+    <div class="home-head"><h3 id="home-study-h">Study centre</h3><span>{{ h.ai.used_today }} of {{ h.ai.daily_limit }} AI requests used today</span></div>
+    <ul class="home-tools">
+      <li><a href="{% url 'student_web:material-list' %}"><strong>Quiz</strong><span>5–20 questions from your notes</span></a></li>
+      <li><a href="{% url 'student_web:material-list' %}"><strong>Flashcards</strong><span>From your notes</span></a></li>
+      <li><a href="{% url 'student_web:material-list' %}"><strong>Summary</strong><span>Key points, no outside facts</span></a></li>
+      <li><a href="{% url 'student_web:mistakes' %}"><strong>Mistake bank</strong><span>Practise questions you missed</span></a></li>
+    </ul>
+  </article>
+  <h2 class="home-more">More detail</h2>
+</section>{% endwith %}

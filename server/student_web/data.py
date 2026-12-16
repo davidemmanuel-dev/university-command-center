@@ -364,3 +364,100 @@ def command_centre(ws, today):
             'done': done, 'total': total, 'left': total - done, 'level': level, 'whatif': whatif,
             'ring': round(100 * done / total), 'due': due[:5], 'due_more': max(len(due) - 5, 0),
             'overdue': totals['overdue']}
+
+
+def _when(offset):
+    """Today, Tomorrow or In N days, for a due date `offset` days from today (0 or more)."""
+    return 'Today' if offset == 0 else 'Tomorrow' if offset == 1 else f'In {offset} days'
+
+
+def home_view(ws, today, now):
+    """UniCommand 2.0 Home (owner-approved design, December 2026): the next step, standing against
+    the next class band, today's classes and topics, upcoming deadlines, the next seven days and
+    study progress. Built only from records the dashboard already read: no query, nothing stored,
+    no hypothetical grade. `now` is the Lagos time of day, for which class is on now or next."""
+    from django.urls import reverse
+    totals, week, summary, standing = ws['totals'], ws['week'], ws['summary'], ws.get('standing')
+    days = week['days'] if week else []
+    edit = lambda task: reverse('student_web:assignment-edit', args=[task.pk])
+
+    # Today's classes, in time order: over, on now, or later (the first later one is "Next").
+    classes, marked_next = [], False
+    for item in ws['today_classes']:
+        state = 'done' if item.end_time <= now else 'now' if item.start_time <= now else 'later'
+        if state == 'later' and not marked_next:
+            state, marked_next = 'next', True
+        classes.append({'item': item, 'code': item.course.normalized_code, 'state': state,
+                        'kind': item.get_kind_display()})
+    topics = [{'title': t.title, 'code': t.plan.course.normalized_code, 'late': t.planned_date < today,
+               'url': reverse('student_web:study-plan', args=[t.plan_id])} for t in ws['today_study']]
+
+    # Upcoming deadlines: pending work due today or later (at most five, already read in date order).
+    upcoming = [{'title': t.title, 'code': t.course.normalized_code, 'date': t.due_date,
+                 'when': _when((t.due_date - today).days), 'soon': (t.due_date - today).days <= 1,
+                 'url': edit(t)} for t in ws['upcoming']]
+
+    # The next step: the most pressing real thing, then up to two more ("Then ...").
+    steps = []
+    if not ws['semesters']:
+        steps.append({'title': 'Create your first semester', 'detail': 'Group your courses by semester. It takes a few seconds.',
+                      'url': reverse('student_web:semester-create'), 'action': 'Create semester'})
+    elif not ws['courses']:
+        steps.append({'title': 'Add your first course', 'detail': 'Add a grade when you have one; your GPA appears straight away.',
+                      'url': reverse('student_web:course-create'), 'action': 'Add course'})
+    if totals['overdue']:
+        count = totals['overdue']
+        steps.append({'title': f'Clear {count} overdue assignment{"s" if count != 1 else ""}', 'tone': 'late',
+                      'detail': 'Late work often still counts. Mark each one done once you hand it in.',
+                      'url': reverse('student_web:assignment-list') + '?status=overdue', 'action': 'See overdue work'})
+    for task in days[0]['items'] if days else []:
+        steps.append({'title': f'Finish {task.title} for {task.course.normalized_code}', 'tone': 'soon',
+                      'detail': 'It is due today.', 'url': edit(task), 'action': 'Open assignment', 'task': task})
+    current = next((row for row in classes if row['state'] in ('now', 'next')), None)
+    if current:
+        item = current['item']
+        steps.append({'title': f"{'Now' if current['state'] == 'now' else 'Next'}: {current['code']} {current['kind'].lower()}",
+                      'detail': f"{item.start_time:%H:%M}–{item.end_time:%H:%M}" + (f' · {item.venue}' if item.venue else ''),
+                      'url': reverse('student_web:timetable'), 'action': 'Open timetable'})
+    for topic in topics[:1]:
+        steps.append({'title': f"Study {topic['title']} ({topic['code']})", 'detail': 'From your study plan.',
+                      'url': topic['url'], 'action': 'Open study plan'})
+    for task in days[1]['items'] if len(days) > 1 else []:
+        steps.append({'title': f'Get ahead on {task.title} for {task.course.normalized_code}', 'detail': 'It is due tomorrow.',
+                      'url': edit(task), 'action': 'Open assignment', 'task': task})
+    if not steps and upcoming:
+        first = upcoming[0]
+        steps.append({'title': f"Start {first['title']} for {first['code']}", 'detail': f"Due {first['date']:%a} {first['date'].day} {first['date']:%b}.",
+                      'url': first['url'], 'action': 'Open assignment'})
+    if not steps:
+        steps.append({'title': 'You are clear for today', 'detail': 'A short quiz from your own notes keeps topics fresh.',
+                      'url': reverse('student_web:material-list'), 'action': 'Open study materials'})
+
+    # Standing: the actual CGPA on the student's scale and the next class band up (their own bands).
+    gauge = None
+    if summary['gpa'] is not None:
+        maximum = Decimal(ws['policy'].maximum)
+        gauge = {'value': summary['gpa'], 'max': maximum,
+                 'percent': round(float(min(max(summary['gpa'], Decimal(0)), maximum) / maximum * 100), 1),
+                 'band': standing['current']['name'] if standing and standing['current'] else None,
+                 'next': standing['next']['name'] if standing and standing['next'] else None,
+                 'next_low': standing['next']['low'] if standing and standing['next'] else None,
+                 'gap': standing['gap'] if standing else None,
+                 'band_low': standing['current']['low'] if standing and standing['current'] else None}
+
+    # The next seven days (from today): the course codes with work due each day (titles stay in the
+    # five-item upcoming list, as in "Due this week"), plus today's classes.
+    strip = [{'date': day['date'], 'today': offset == 0, 'codes': day['codes'], 'due': len(day['items']),
+              'classes': len(classes) if offset == 0 else None} for offset, day in enumerate(days)]
+
+    # Study progress: days studied in the last seven, today's planned topics and own tasks.
+    streak, tasks = ws['streak'], ws.get('daily_tasks', [])
+    progress = [{'label': 'Days studied, last 7', 'done': streak['active_week'], 'total': 7}]
+    if tasks:
+        progress.append({'label': "Today's own tasks", 'done': sum(t['done'] for t in tasks), 'total': len(tasks)})
+    for row in progress:
+        row['percent'] = round(100 * row['done'] / row['total']) if row['total'] else 0
+    return {'step': steps[0], 'then': steps[1:3], 'classes': classes, 'topics': topics[:3], 'more_topics': max(len(topics) - 3, 0),
+            'upcoming': upcoming, 'overdue': totals['overdue'], 'gauge': gauge, 'strip': strip,
+            'week_due': sum(day['due'] for day in strip), 'progress': progress,
+            'topics_open': len(topics), 'ai': ws['ai_panel']}

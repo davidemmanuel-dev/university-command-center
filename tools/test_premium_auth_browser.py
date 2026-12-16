@@ -149,7 +149,12 @@ class PremiumAuthBrowserTests(unittest.TestCase):
                 field = page.locator('input[name=full_name]')
                 field.focus()
                 self.assertEqual(page.evaluate('document.activeElement.name'), 'full_name')
-                self.assertGreaterEqual(field.evaluate('(e) => parseFloat(getComputedStyle(e).outlineWidth)'), 3)
+                # Owner's choice (Dec 2026): typing boxes show focus as a 2px green border, not a 3px ring.
+                ring = field.evaluate('(e) => { e.getAnimations().forEach(a => a.finish()); const s = getComputedStyle(e); return [s.borderTopColor, s.boxShadow]; }')
+                focus = page.locator('html').evaluate('(e)=>getComputedStyle(e).getPropertyValue("--color-focus").trim()')
+                focus_rgb = 'rgb(' + ', '.join(str(int(focus[i:i+2], 16)) for i in (1, 3, 5)) + ')'
+                self.assertEqual(ring[0], focus_rgb)
+                self.assertIn('1px', ring[1])
                 self.assertEqual(page.get_by_role('link', name='Back to Settings').get_attribute('href'), '/settings/')
                 if OUTPUT:
                     page.screenshot(path=str(OUTPUT / f'full-name-{width}-text-{text}.png'), full_page=True)
@@ -180,14 +185,21 @@ class PremiumAuthBrowserTests(unittest.TestCase):
         for _ in range(12):
             page.keyboard.press('Tab')
             data = page.evaluate('''() => {
-                const e=document.activeElement,r=e.getBoundingClientRect(),s=getComputedStyle(e);
+                const e=document.activeElement,r=e.getBoundingClientRect();
+                e.getAnimations().forEach(a=>a.finish());  // read the settled focus style, not mid-fade
+                const s=getComputedStyle(e);
                 return {name:e.name||e.textContent.trim(),top:r.top,bottom:r.bottom,
-                    outline:s.outlineStyle,width:parseFloat(s.outlineWidth)};
+                    outline:s.outlineStyle,width:parseFloat(s.outlineWidth),
+                    typing:e.matches('input:not([type=checkbox]),select,textarea'),shadow:s.boxShadow};
             }''')
             if data['name']:
                 seen.add(data['name'])
             self.assertEqual(data['outline'], 'solid')
-            self.assertGreaterEqual(data['width'], 3)
+            if data['typing']:
+                # Owner's choice (Dec 2026): typing boxes show focus as a 2px green border, not a 3px ring.
+                self.assertIn('1px', data['shadow'])
+            else:
+                self.assertGreaterEqual(data['width'], 3)
             self.assertGreaterEqual(data['top'], 0)
             self.assertLessEqual(data['bottom'], 1000)
             if 'Forgot password?' in seen:

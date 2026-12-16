@@ -118,6 +118,7 @@ class CgpaScaleBrowserTests(unittest.TestCase):
     def test_clicking_dragging_and_the_wheel_move_the_handle(self):
         page = self.open(page_html())
         number = page.locator('[data-cc-cgpa]')
+        page.locator('[data-cc-track]').scroll_into_view_if_needed()  # below Home's cards now
         track = page.locator('[data-cc-track]').bounding_box()
         y = track['y'] + track['height'] / 2
         page.mouse.click(track['x'] + track['width'] / 2, y)

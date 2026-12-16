@@ -6,15 +6,18 @@
 .main-content .home a:not(.button){display:inline;min-height:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;transform:none;font-weight:600}
 .home-card{background:var(--color-surface);border:1px solid var(--color-border-subtle);border-radius:14px;padding:18px 20px;min-width:0;box-shadow:0 1px 2px var(--color-shadow)}
 .home-card h3{margin:0;font-size:.95rem;font-weight:650}
-.home-top{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
-.home-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+/* Cards wrap by text size (rem), so enlarged text reflows to one column at any screen width. */
+.home-top,.home-row{display:flex;flex-wrap:wrap;gap:16px;align-items:stretch}
+.home-top>.home-next{flex:1.6 1 30rem}
+.home-top>.home-standing{flex:1 1 20rem}
+.home-row>.home-card{flex:1 1 18rem}
 .home-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:12px;font-size:.8rem;color:var(--color-text-muted)}
 .home-head a{font-weight:600;font-size:.8rem;white-space:nowrap}
 .home-next{background:var(--home-next-bg);border-color:var(--home-next-bg);color:#FFFFFF}
 .home-next h3{font-size:1.35rem;line-height:1.3;font-weight:700;margin:4px 0 6px}
 .home-eyebrow{margin:0;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--home-next-label)}
 .home-next.is-late .home-eyebrow::after{content:" · late"}
-.home-detail{margin:0 0 14px;opacity:.92}
+.home-detail{margin:0 0 14px}
 .home-actions{display:flex;flex-wrap:wrap;gap:8px}
 .home-actions form{margin:0}
 .home-next .button{min-height:40px}
@@ -31,6 +34,8 @@
 .home-gauge-fill{stroke:var(--color-primary)}
 .home-cgpa{margin:0;display:grid}
 .home-cgpa strong{font-size:2rem;line-height:1;font-weight:750;font-variant-numeric:tabular-nums}
+.home-cgpa-label{order:2}
+.home-standing>.home-cgpa strong{font-size:1.25rem}
 .home-cgpa span,.home-note,.home-empty,.home-list span,.home-bars p span:last-child{font-size:.8rem;color:var(--color-text-muted)}
 .home-chip,.home-pill,.home-chiplet{display:inline-block;border-radius:999px;font-size:.72rem;font-weight:600;padding:2px 9px;background:var(--color-info-bg);color:var(--color-info-text);white-space:nowrap}
 .home-chip{margin:8px 0 0;background:var(--color-success-bg);color:var(--color-success-text)}
@@ -43,12 +48,14 @@
 .home-late{margin:0 0 8px}
 .main-content .home .home-late a{display:inline-block;background:var(--color-error-bg);color:var(--color-error-text);border-radius:999px;padding:2px 9px;min-height:0;border:0;font-size:.75rem;font-weight:600}
 .home-list{list-style:none;margin:0;padding:0}
-.home-list li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0 8px 10px;border-left:3px solid var(--color-primary);margin-bottom:6px}
+.home-list li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 8px;padding:8px 0 8px 10px;border-left:3px solid var(--color-primary);margin-bottom:6px}
 .home-list li.is-done{border-left-color:var(--color-border-subtle)}
 .home-list li.is-done strong{color:var(--color-text-muted)}
-.home-list div{display:grid;min-width:0}
+.home-list div{display:grid;min-width:0;flex:1 1 12rem}
 .home-list strong{font-size:.875rem;font-weight:600}
-.home-list a{color:var(--color-text);text-decoration:none}
+/* Home is a summary: very long titles stop after three lines (the whole title is still in the link). */
+.home-list a strong{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.home-list a{color:var(--color-text);text-decoration:none;scroll-margin-block:1rem}
 .home-list a:hover,.home-list a:focus-visible{text-decoration:underline}
 .home-bars{list-style:none;margin:0 0 8px;padding:0}
 .home-bars li{margin-bottom:10px}
@@ -63,7 +70,23 @@
 .home-chiplet{white-space:normal;border-radius:6px;font-weight:500;text-decoration:none}
 .home-chiplet.is-due{background:var(--color-warning-bg);color:var(--color-warning-text)}
 .home-free{font-size:.75rem;color:var(--color-text-muted)}
-.home-tools{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.home-chiplet{background:var(--color-surface-raised);color:var(--color-text)}
+.home-chiplet strong{font-weight:650}
+.home-chiplet.is-done{opacity:.55}
+.home-bars li.is-overall{padding-bottom:10px;border-bottom:1px solid var(--color-border-subtle)}
+.home-bars li.is-overall p{font-weight:600}
+.home-share{margin:8px 0 0}
+.home-share .button{min-height:34px;font-size:.8rem;padding:4px 12px}
+.home-share [hidden]{display:none}
+/* Home's page heading: the greeting and today's context, with the two add buttons (no hero banner). */
+.dashboard .home-heading{display:flex;flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin:0 0 16px}
+.dashboard .home-heading h1{margin:0;font-size:1.6rem;line-height:1.25}
+.home-context{margin:4px 0 0;color:var(--color-text-muted);font-size:.9rem}
+.dashboard .home-heading .action-row{display:flex;gap:8px;flex-wrap:wrap}
+.dashboard .home-heading .dashboard-onboarding{flex-basis:100%}
+/* The topbar greeting repeats the page heading on Home, so only the section label stays there. */
+.dashboard-page .topbar-greeting strong{display:none}
+.home-tools{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:12px}
 .main-content .home .home-tools a{display:grid;justify-content:stretch;justify-items:start;gap:2px;min-height:0;background:var(--color-surface);font-weight:400;padding:12px 14px;border:1px solid var(--color-border-subtle);border-radius:10px;color:var(--color-text);text-decoration:none}
 .main-content .home .home-tools a:hover,.main-content .home .home-tools a:focus-visible{border-color:var(--color-primary)}
 .home-tools span{font-size:.78rem;color:var(--color-text-muted)}
@@ -72,13 +95,12 @@
 .dashboard .cc-level,.dashboard .cc-xp{font-size:.8rem}
 .dashboard .cc-xp-bar{height:4px}
 .dashboard .cc-xp-pill{font-size:.7rem}
-@media (max-width:960px){.home-top,.home-row{grid-template-columns:minmax(0,1fr)}.home-tools{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){
   .home-days{grid-template-columns:minmax(0,1fr)}
   .home-days li{border-left:0;border-top:1px solid var(--color-border-subtle);min-height:0;grid-template-columns:5.5rem minmax(0,1fr);align-items:start}
   .home-days li:first-child{border-top:0}
+  .home-days li:not(.is-today):not(.has-work){display:none} /* phones: only today and days with work */
   .home-days li>*:not(p){grid-column:2}
-  .home-tools{grid-template-columns:minmax(0,1fr)}
   .home-next h3{font-size:1.15rem}
 }
 @media (prefers-reduced-motion:reduce){.home *{transition:none}}

@@ -64,9 +64,9 @@ class BentoPageTests(WebsiteCase):
     def test_due_this_week_has_urgency_pills_and_links(self):
         self.seed()  # task_a is due 11 Nov, the day after TODAY
         html = self.dashboard().content.decode()
-        due = html[html.index('id="cc-due-title"'):]
+        due = html[html.index('id="home-upcoming-h"'):]  # Home's list (the command centre's copy was removed)
         due = due[:due.index('</article>')]
-        self.assertIn('<span class="cc-pill tone-soon">Tomorrow</span>', due)
+        self.assertIn('<span class="home-pill is-soon">Tomorrow</span>', due)
         self.assertIn(f'href="{reverse("student_web:assignment-edit", args=[self.task_a.pk])}"', due)
         self.assertIn('<time datetime="2026-11-11">Wed 11 Nov</time>', due)
         self.assertNotIn('Synthetic B', due)

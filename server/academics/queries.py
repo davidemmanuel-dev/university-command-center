@@ -170,6 +170,7 @@ def _classes(owner, weekday=None):
 
 
 MAX_PLANS = 100
+HOME_PLANS = 4  # study plans shown in Home's Study progress (soonest exam first)
 
 
 MAX_COURSE_PAGE_ROWS = 200  # assignments, materials and study topics shown on one course page
@@ -255,12 +256,14 @@ def dashboard_reads(identity, today):
         row = _records(StudentProfile, owner).values_list('display_name', 'grading_scale', *CLASS_BAND_FIELDS).first()
         name, scale, bands = (row[0], row[1], row[2:]) if row else ('', 'five', ())
         panel = _ai_panel(owner)
-        started, studied, tasks = _started(owner, with_activity=True, tasks_on=today)
+        started, studied, tasks, plans = _started(owner, with_activity=True, tasks_on=today, plans_after=today)
         # Study streak: days with study activity, from the AI count query and the checklist query
         # (no extra reads, nothing new stored).
         days = studied | panel.pop('active_days')
+        # Home (UniCommand 2.0): the whole weekly timetable (today's classes are picked from it, so the
+        # next seven days can show each day's classes); the study plans come in the checklist UNION.
         return (semesters, records, totals, upcoming, name or '', panel, _due_this_week(owner, today),
-                _classes(owner, today.weekday()), _study_today(owner, today), tasks,
+                _classes(owner), _study_today(owner, today), tasks, plans,
                 scale, bands, days, started)
 
 
@@ -272,14 +275,17 @@ def _streak_since():
     return start - timedelta(days=STREAK_WINDOW_DAYS - 1)
 
 
-def _started(owner, with_activity=False, tasks_on=None):
+def _started(owner, with_activity=False, tasks_on=None, plans_after=None):
     """For the dashboard's "Get started" checklist: whether the student has any study file and any
     timetable class. ONE query (a UNION of small reads, same transaction; nothing else is read),
     so the dashboard keeps its query budget. With with_activity, the same query also returns the
     Lagos calendar days of the last 60 on which the student saved a mistake, ticked a study topic,
     completed an assignment, uploaded a file or ticked one of their own daily tasks (for the study
     streak), as (started, days). With tasks_on (a date), it also returns the student's own tasks for
-    that day, oldest first, as (started, days, tasks): each a dict of id, title and done."""
+    that day, oldest first, as (started, days, tasks): each a dict of id, title and done. With
+    plans_after (a date, needs tasks_on), it also returns up to HOME_PLANS study plans whose exam is
+    after that date, soonest first, as (started, days, tasks, plans): each a dict of id, code, exam
+    date and topic counts (Home's Study progress), still in the same one query."""
     from django.db.models import CharField, DateField, TextField, Value
     from django.db.models.functions import Cast, JSONObject, TruncDate
     kind = lambda text: Value(text, output_field=CharField())
@@ -300,6 +306,11 @@ def _started(owner, with_activity=False, tasks_on=None):
         task = Cast(JSONObject(id=Cast('id', TextField()), title='title', done='done', at='created_at'), TextField())
         parts.append(_records(DailyTask, owner).filter(day=tasks_on).order_by()
                      .values_list(kind('task'), none, task)[:MAX_DAILY_TASKS])
+    if plans_after is not None:
+        plan = Cast(JSONObject(id=Cast('id', TextField()), code='course__normalized_code', total=Count('topics'),
+                               done=Count('topics', filter=Q(topics__done=True))), TextField())
+        parts.append(_records(StudyPlan, owner).filter(exam_date__gt=plans_after).order_by('exam_date', 'id')
+                     .values_list(kind('plan'), 'exam_date', plan)[:HOME_PLANS])
     rows = list(material.union(*parts, all=True))
     found = {row[0] for row in rows}
     started = {'materials': 'materials' in found, 'classes': 'classes' in found}
@@ -310,7 +321,12 @@ def _started(owner, with_activity=False, tasks_on=None):
         return started, days
     import json
     tasks = sorted((json.loads(row[2]) for row in rows if row[0] == 'task'), key=lambda item: (item['at'], item['id']))
-    return started, days, [{'id': item['id'], 'title': item['title'], 'done': item['done']} for item in tasks]
+    tasks = [{'id': item['id'], 'title': item['title'], 'done': item['done']} for item in tasks]
+    if plans_after is None:
+        return started, days, tasks
+    plans = sorted(({**json.loads(row[2]), 'exam_date': row[1]} for row in rows if row[0] == 'plan'),
+                   key=lambda item: (item['exam_date'], item['id']))
+    return started, days, tasks, plans
 
 
 def _ai_panel(owner):

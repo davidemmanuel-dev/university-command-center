@@ -80,14 +80,14 @@ class TimetableTests(WebsiteCase):
         with patch('student_web.views.timezone.localdate', return_value=WEDNESDAY), \
                 patch('student_web.views.timezone.localtime', return_value=datetime(2026, 11, 18, 10, 0, tzinfo=lagos)):
             page = self.client_a.get(reverse('student_web:dashboard'))
-        today = page.content.decode().split('id="today-title"')[1].split('</section>')[0]
+        today = page.content.decode().split('id="home-today-h"')[1].split('</article>')[0]
         self.assertIn('Early room', today)
         self.assertIn('Late room', today)
         self.assertNotIn('Thursday room', today)
-        self.assertIn('class="is-over"', today)
-        self.assertIn('<li class="is-next"><p class="timetable-time"><time>11:00</time>–<time>12:00</time> · Next', today)
+        self.assertIn('<li class="is-done"><div><strong>ONE · Lecture</strong><span>08:00–09:00', today)
+        self.assertIn('<li class="is-next"><div><strong>ONE · Lecture</strong><span>11:00–12:00 · Late room</span></div><span class="home-pill">Next</span>', today)
         other = self.client_b.get(reverse('student_web:dashboard'))
-        self.assertContains(other, 'No classes today.')
+        self.assertContains(other, 'No classes or study topics today.')
         self.assertNotContains(other, 'Early room')
 
     def test_menu_empty_state_and_export(self):

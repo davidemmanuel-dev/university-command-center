@@ -84,7 +84,7 @@ class FullNameTests(WebsiteCase):
         self.assertEqual(self.save('First Name').status_code,302)
         self.assertEqual(self.save('Stale Name').status_code,409)
         self.assertEqual(self.account().full_name,'First Name')
-        self.assertContains(self.client_a.get(reverse('student_web:dashboard')), 'Welcome back, First Name.')
+        self.assertContains(self.client_a.get(reverse('student_web:dashboard')), ', First Name</h1>')
 
     def test_unicode_and_escaping_with_bounded_input(self):
         for bad in ('x'*151,'Ada\nSecret','Ada\x00B','Ada\x7fB'):

@@ -108,6 +108,11 @@ class Course(ValidatedRecord):
         ]
 
 
+# UniCommand 2.0 planner (academics.0040): how important an assignment is to the student. Every existing
+# assignment reads as "normal"; the column has a database default so older code can still insert rows.
+ASSIGNMENT_PRIORITIES = [("high", "High"), ("normal", "Normal"), ("low", "Low")]
+
+
 class Assignment(ValidatedRecord):
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT,
                               related_name="assignments")
@@ -115,6 +120,7 @@ class Assignment(ValidatedRecord):
     title = models.CharField(max_length=240)
     due_date = models.DateField()
     completed = models.BooleanField(default=False)
+    priority = models.CharField(max_length=6, choices=ASSIGNMENT_PRIORITIES, default="normal", db_default="normal")
     record_version = models.PositiveBigIntegerField(default=1)
 
     def clean(self):
@@ -126,6 +132,7 @@ class Assignment(ValidatedRecord):
         constraints = [
             models.CheckConstraint(condition=~models.Q(title__regex=r"^\s*$"), name="assignment_title_nonempty"),
             models.CheckConstraint(condition=models.Q(record_version__gte=1), name="assignment_version_positive"),
+            models.CheckConstraint(condition=models.Q(priority__in=("high", "normal", "low")), name="assignment_priority_valid"),
         ]
 
 # Timetable: one weekly class (a lecture, tutorial, lab...) of one of the student's courses, or a weekly

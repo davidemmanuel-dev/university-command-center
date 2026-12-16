@@ -44,6 +44,7 @@ urlpatterns = [
     path('materials/new/', views.material_upload, name='material-upload'),
     path('materials/', views.material_list, name='material-list'),
     path('timetable/', views.timetable, name='timetable'),
+    path('timetable/month/', views.timetable_month, name='timetable-month'),
     path('study-planner/', views.study_plans, name='study-plans'),
     path('study-planner/new/', views.study_plan_create, name='study-plan-create'),
     path('study-planner/<uuid:identifier>/', views.study_plan_detail, name='study-plan'),

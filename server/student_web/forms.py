@@ -6,7 +6,7 @@ from django.conf import settings
 from accounts.forms import FullNameField
 from grading_policy import LEGACY_POLICY
 from academic_logic import CLASS_NAMES, checked_bands, checked_credits, checked_target, checked_grade, GRADE_POINTS
-from academics.models import CLASS_KINDS, GRADING_SCALES, LEVEL_CHOICES, MAX_COURSE_NOTES, MAX_WEEK, WEEKDAYS, Course
+from academics.models import ASSIGNMENT_PRIORITIES, CLASS_KINDS, GRADING_SCALES, LEVEL_CHOICES, MAX_COURSE_NOTES, MAX_WEEK, WEEKDAYS, Course
 from academics.queries import MAX_PREDICTION_COURSES, WorkspaceLimit
 from .templatetags.course_tags import COLOUR_NAMES
 from .upload_validation import (MAX_UPLOAD_BYTES, describe_size, validate_pdf_content, validate_text_content,
@@ -100,10 +100,16 @@ class AssignmentForm(StrictForm):
     due_date = forms.DateField(widget=forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'), input_formats=['%Y-%m-%d'],
                                help_text='Deadlines use the Africa/Lagos calendar date. Overdue tasks stay in your records.')
     completed = forms.BooleanField(required=False, label='This assignment is complete')
+    # UniCommand 2.0 planner: High work is listed first when sorting by importance. Left out = Normal.
+    priority = forms.ChoiceField(required=False, label='Priority', choices=ASSIGNMENT_PRIORITIES, initial='normal',
+                                 widget=forms.RadioSelect, help_text='High priority work is marked in your planner.')
 
     def __init__(self, *args, courses, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['course_id'].choices = [('', 'Choose a course')] + [(str(c.pk), f'{c.normalized_code} · {c.name}') for c in courses]
+
+    def clean_priority(self):
+        return self.cleaned_data.get('priority') or 'normal'
 
 class ClassSessionForm(StrictForm):
     """One weekly class on the timetable."""
@@ -362,7 +368,8 @@ class AssignmentFilter(PageForm):
                         widget=forms.TextInput(attrs={'type': 'search'}))
     status = forms.ChoiceField(required=False, choices=[('all', 'All assignments'), ('pending', 'Pending'),
                     ('completed', 'Completed'), ('upcoming', 'Upcoming'), ('overdue', 'Overdue')])
-    sort = forms.ChoiceField(required=False, label='Sort by deadline', choices=[('due', 'Earliest first'), ('latest', 'Latest first')])
+    sort = forms.ChoiceField(required=False, label='Sort by', choices=[('due', 'Earliest deadline first'), ('latest', 'Latest deadline first'),
+                                                                       ('priority', 'High priority first')])
 
 
 class PredictorForm(StrictForm):

@@ -129,6 +129,11 @@ class Command(BaseCommand):
             if cursor.fetchone()[0]:
                 cursor.execute(sql.SQL("GRANT UPDATE (colour, notes) ON public.academics_course TO {}").format(sql.Identifier(role)))
                 cursor.execute(sql.SQL("GRANT UPDATE (week) ON public.academics_studymaterial TO {}").format(sql.Identifier(role)))
+            # UniCommand 2.0 planner (academics.0040): assignment priority, granted once the column exists.
+            cursor.execute("""SELECT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = 'public.academics_assignment'::regclass
+                              AND attname = 'priority' AND NOT attisdropped)""")
+            if cursor.fetchone()[0]:
+                cursor.execute(sql.SQL("GRANT UPDATE (priority) ON public.academics_assignment TO {}").format(sql.Identifier(role)))
             # Grade scale (academics.0025): the student's 4- or 5-point choice. Granted only once the
             # column exists, so provisioning an older (rolled-back) schema still works.
             cursor.execute("""SELECT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = 'public.academics_studentprofile'::regclass

@@ -180,7 +180,7 @@ class StudentRecords:
 semesters = StudentRecords(Semester, {"label", "display_order"})
 courses = StudentRecords(Course, {"semester_id", "original_code", "name", "credit_units", "actual_grade", "colour", "notes"},
                          ("semester_id", Semester))
-assignments = StudentRecords(Assignment, {"course_id", "title", "due_date", "completed"},
+assignments = StudentRecords(Assignment, {"course_id", "title", "due_date", "completed", "priority"},
                              ("course_id", Course))
 class PlanRecords(StudentRecords):
     """Study plans. A plan and its first topics are saved together, or not at all."""

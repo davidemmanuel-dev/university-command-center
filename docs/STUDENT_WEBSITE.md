@@ -1082,6 +1082,7 @@ next-step card is charcoal with a green label, in `theme-dark.css`). The older d
 below under "More detail" for now, because their tests are part of the preserved history; XP and level
 text are smaller and quieter. Removing the duplicates is a later step that needs the owner's approval
 to update those tests. Tests: `web_tests.test_home`.
+
 ## Results hub (UniCommand 2.0, phase 2)
 
 Results is one area with five tabs, built to the owner-approved design in `docs/design/unicommand-2.0/`.

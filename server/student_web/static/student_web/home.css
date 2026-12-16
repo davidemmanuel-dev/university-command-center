@@ -53,6 +53,8 @@
 .home-list li.is-done strong{color:var(--color-text-muted)}
 .home-list div{display:grid;min-width:0;flex:1 1 12rem}
 .home-list strong{font-size:.875rem;font-weight:600}
+/* Home is a summary: very long titles stop after three lines (the whole title is still in the link). */
+.home-list a strong{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .home-list a{color:var(--color-text);text-decoration:none;scroll-margin-block:1rem}
 .home-list a:hover,.home-list a:focus-visible{text-decoration:underline}
 .home-bars{list-style:none;margin:0 0 8px;padding:0}

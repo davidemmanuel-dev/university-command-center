@@ -1094,6 +1094,7 @@ With the owner's standing approval to finish UniCommand 2.0 (16 December 2026):
 - **Study progress**: for study plans whose exam is still ahead (up to four, soonest first), the topics
   ticked in each plan and all of them together ("Exam revision"). Without a plan it still shows days
   studied in the last seven and today's own tasks.
+- Very long assignment titles in Home's list stop after three lines (the whole title stays in the link).
 - **Next 7 days** also lists each day's classes from the weekly timetable (up to three, then "+N more");
   today's finished classes are dimmed. On phones only today and days with classes or work are shown.
   The deadline pop-up counts (`ucc-due-soon`) and the pop-ups note moved here.

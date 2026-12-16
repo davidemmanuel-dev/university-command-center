@@ -278,7 +278,11 @@ class FoundationBrowserTests(unittest.TestCase):
                         if page.locator('.sidebar .logout-button').evaluate('(e)=>e===document.activeElement'):
                             break
                 self.assertEqual(seen, expected)
-                self.assertGreater(page.locator('.sidebar').evaluate('(e)=>e.scrollTop'), 0)
+                # A sidebar taller than the screen must have scrolled to show the focused link. The five-section
+                # menu (UniCommand 2.0, owner's choice, Dec 2026) fits at 100% text, so it only scrolls at 200%.
+                sidebar = page.locator('.sidebar').evaluate('(e)=>[e.scrollHeight>e.clientHeight, e.scrollTop]')
+                if sidebar[0]:
+                    self.assertGreater(sidebar[1], 0)
                 self.assertLessEqual(page.evaluate('document.documentElement.scrollWidth'), 1280)
                 if SCREENSHOTS:
                     page.screenshot(path=str(SCREENSHOTS / f'focus-1280x500-text-{scale}.png'))
@@ -298,7 +302,7 @@ class FoundationBrowserTests(unittest.TestCase):
         page.keyboard.press('Enter')
         self.assertTrue(page.locator('.mobile-nav nav').is_visible())
         page.keyboard.press('Tab')
-        self.assertEqual(page.locator(':focus').inner_text(), 'Dashboard')
+        self.assertEqual(page.locator(':focus').inner_text(), 'Home')  # UniCommand 2.0 navigation
         routes = page.locator('.mobile-nav nav a').count()
         self.assertGreaterEqual(routes, 9)
         for _ in range(routes):  # the remaining routes, then the POST Logout button

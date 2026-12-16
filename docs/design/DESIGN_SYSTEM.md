@@ -111,11 +111,16 @@ Retain current mathematical display contracts initially: two places for GPA/CGPA
 
 ## Navigation specification
 
-Keep all eight existing routes and one server-derived active state. Group them by task, with no new backend destination:
+UniCommand 2.0 (December 2026) groups every existing route into five sections, with no new backend destination and one server-derived active state (`server/student_web/context.py`):
 
-- **Study:** Dashboard, Assignments, Courses, Semesters.
-- **Results and planning:** GPA & CGPA, GPA Predictor, Target CGPA Planner.
+- **Home:** the dashboard.
+- **Results:** GPA & CGPA results, What-If Predictor, Target CGPA Planner.
+- **Courses:** Courses, Semesters.
+- **Planner:** Timetable, Assignments, Study planner.
+- **Study:** Materials, Mistake Bank, Search notes.
 - **Account:** Account settings and POST Logout near the sidebar footer.
+
+The desktop sidebar shows the five sections; a section's sub-pages appear under it only while that section is active. The phone tab bar shows the same five tabs and lights the tab of the current section. The phone menu lists every page under its section caption.
 
 On phones show UCC + Menu in a compact brand bar, then the page H1. Use native details/summary as an **inline non-modal disclosure**, styled as navigation; closed means its links are not focusable. Opening does not trap focus or hide the main content, and works without JS. Do not add menu-role keyboard semantics to ordinary navigation. Duplicate responsive nav representations must have only the visible one in the accessibility tree. `aria-current=page` stays on the exact active destination, including edit/create subroutes as appropriate.
 

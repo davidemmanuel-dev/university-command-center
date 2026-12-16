@@ -75,12 +75,12 @@ class CommandCentreTests(WebsiteCase):
 
 
 class TabBarTests(WebsiteCase):
-    def test_signed_in_pages_have_four_tabs_and_mark_the_current_one(self):
+    def test_signed_in_pages_have_five_tabs_and_mark_the_current_one(self):
         self.login()
         html = self.client_a.get(reverse('student_web:overview')).content.decode()
         bar = html[html.index('<nav class="tabbar"'):]
         bar = bar[:bar.index('</nav>')]
-        self.assertEqual(re.findall(r'<span>(\w+)</span>', bar), ['Home', 'Grades', 'Study', 'Plan'])
+        self.assertEqual(re.findall(r'<span>(\w+)</span>', bar), ['Home', 'Results', 'Courses', 'Planner', 'Study'])  # UniCommand 2.0 navigation (owner's choice, Dec 2026)
         self.assertIn(f'<a href="{reverse("student_web:overview")}" class="is-current">', bar)
         self.assertNotIn('aria-current', bar)  # the main navigation already announces the current page
 

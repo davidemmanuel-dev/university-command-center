@@ -28,7 +28,7 @@ Use primitive swatches only to define semantic tokens; components consume semant
 | `--color-active-text` | `#105646` | `#A2E2CE` | Active nav label |
 | `--color-border-subtle` | `#D9E0DC` | `#41584D` | Decorative card separators, not essential control boundaries |
 | `--color-border-control` | `#7B8D86` | `#76988A` | Input/secondary-button boundaries; ≥3:1 on the tested surface |
-| `--color-focus` | `#925A00` | `#E8B75C` | 3px ring with 3px offset / surface-colored gap; never remove it |
+| `--color-focus` | `#047857` | `#6EE7B7` | 3px ring with 3px offset / surface-colored gap; never remove it. Green, never gold (owner's choice, December 2026) |
 | `--color-success-text/bg` | `#146344` / `#E7F4EC` | `#9DE3BE` / `#173A2B` | Confirmed completion/success, labeled in words |
 | `--color-warning-text/bg` | `#7A4B00` / `#FFF3D6` | `#F2D28D` / `#3C301B` | Due today, caution or required attention |
 | `--color-error-text/bg` | `#A52839` / `#FFF0F1` | `#FFADB6` / `#3F222A` | Validation/deletion/overdue context, with icon/text |

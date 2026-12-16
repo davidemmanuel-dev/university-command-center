@@ -149,6 +149,47 @@ def course_list(request, identity):
 
 
 @protected()
+def course_detail(request, identity, identifier):
+    """UniCommand 2.0 course page: the course with its progress, materials by week, study topics,
+    assignments and the student's own notes. Read-only except the notes form."""
+    return _course_page(request, identity, identifier)
+
+
+def _course_page(request, identity, identifier, notes_form=None, status=200):
+    course, assignments, materials, topics = queries.course_page(identity, identifier)
+    weeks = {}
+    for material in materials:
+        weeks.setdefault(material.week, []).append(material)
+    done = sum(1 for item in assignments if item.completed)
+    topics_done = sum(1 for topic in topics if topic.done)
+    plans = {}
+    for topic in topics:
+        plans.setdefault(topic.plan, []).append(topic)
+    form = notes_form or forms.CourseNotesForm(initial={'notes': course.notes, 'version': course.record_version})
+    return render(request, 'student_web/course.html', {
+        'course': course, 'assignments': assignments, 'today': timezone.localdate(),
+        'weeks': [{'week': week, 'items': items} for week, items in weeks.items()],
+        'plans': [{'plan': plan, 'topics': items} for plan, items in plans.items()],
+        'progress': {'done': done, 'total': len(assignments), 'topics_done': topics_done, 'topics': len(topics)},
+        'notes_form': form}, status=status)
+
+
+@protected(('POST',))
+def course_notes(request, identity, identifier):
+    """Save the notes on a course page; refused when the course changed in another tab."""
+    form = forms.CourseNotesForm(request.POST)
+    if not form.is_valid():
+        return _course_page(request, identity, identifier, notes_form=form, status=400)
+    try:
+        services.courses.update(identity, identifier, version=form.cleaned_data['version'], notes=form.cleaned_data['notes'])
+    except services.RecordConflict:
+        form.add_error(None, 'This course changed in another tab. Reload the page, then save your notes again.')
+        return _course_page(request, identity, identifier, notes_form=form, status=409)
+    messages.success(request, 'Notes saved.')
+    return redirect('student_web:course', identifier)
+
+
+@protected()
 def assignment_list(request, identity):
     selector = forms.AssignmentFilter(request.GET)
     if not selector.is_valid():
@@ -449,7 +490,10 @@ def material_upload(request, identity):
                           f'Choose a PDF or TXT file no larger than {describe_size(forms.upload_cap())}.', 413)
     courses = queries.options(identity, 'course')
     bound = (request.POST, request.FILES) if request.method == 'POST' else ()
-    form = forms.MaterialUploadForm(*bound, courses=courses)
+    # "Add material" on a course page chooses that course (only one of the student's own courses).
+    chosen = request.GET.get('course', '') if request.method == 'GET' else ''
+    initial = {'course_id': chosen} if chosen in {str(c.pk) for c in courses} else {}
+    form = forms.MaterialUploadForm(*bound, courses=courses, initial=initial)
     status = 200
     if request.method == 'POST':
         if form.is_valid():
@@ -457,7 +501,7 @@ def material_upload(request, identity):
                 material = services.materials.create_with_file(
                     identity, title=form.cleaned_data['title'], course_id=form.cleaned_data['course_id'],
                     original_filename=form.file_facts['original_filename'],
-                    file_type=form.file_facts['file_type'], content=form.file_content)
+                    file_type=form.file_facts['file_type'], content=form.file_content, week=form.cleaned_data['week'])
             except services.StorageQuotaExceeded:
                 form.add_error('file', 'Your study material storage is full (50 files or 200 MiB). '
                                        'Delete materials you no longer need to make room.')

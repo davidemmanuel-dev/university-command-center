@@ -6,7 +6,7 @@ querysets or use the migration connection. Mutations remain in academics.service
 from dataclasses import dataclass
 from datetime import timedelta
 from django.core.paginator import Paginator, EmptyPage
-from django.db.models import Count, F, Q
+from django.db.models import Case, Count, F, Q, Value, When
 from .models import (ProWaitlist, ProfilePhoto, Assignment, ClassSession, Course, StudyPlan, StudyTopic, MaterialFile, Semester, StudentProfile, StudyAiRequest, StudyAiResult,
                      StudyMaterial, QuizMistake, DailyTask, MAX_MISTAKES_PER_STUDENT, MAX_DAILY_TASKS, DAILY_TASK_KEEP_DAYS)
 from .ownership import database_alias, student_transaction
@@ -87,7 +87,7 @@ def page(identity, kind, *, number=1, semester_id=None, status='all', sort='due'
                 records = records.filter(semester_id=record_id(semester_id))
         elif kind == 'assignment':
             records = records.select_related('course')
-            if status not in ('all', 'pending', 'completed', 'upcoming', 'overdue') or sort not in ('due', 'latest'):
+            if status not in ('all', 'pending', 'completed', 'upcoming', 'overdue') or sort not in ('due', 'latest', 'priority'):
                 raise InvalidRecord()
             if status != 'all':
                 records = records.filter(completed=(status == 'completed'))
@@ -95,7 +95,12 @@ def page(identity, kind, *, number=1, semester_id=None, status='all', sort='due'
                 if today is None:
                     raise InvalidRecord()
                 records = records.filter(**{'due_date__gte' if status == 'upcoming' else 'due_date__lt': today})
-            records = records.order_by('-due_date' if sort == 'latest' else 'due_date', 'id')
+            if sort == 'priority':
+                # High, then Normal, then Low; the earliest deadline first within each.
+                rank = Case(When(priority='high', then=Value(0)), When(priority='low', then=Value(2)), default=Value(1))
+                records = records.order_by(rank, 'due_date', 'id')
+            else:
+                records = records.order_by('-due_date' if sort == 'latest' else 'due_date', 'id')
         if search:
             if kind == 'course':
                 records = records.filter(Q(normalized_code__icontains=search) | Q(name__icontains=search))
@@ -238,6 +243,22 @@ def timetable_week(identity, monday):
         topics = list(_records(StudyTopic, owner).filter(planned_date__gte=monday, planned_date__lte=monday + timedelta(days=6))
                       .select_related('plan__course').order_by('planned_date', 'plan__exam_date', 'position', 'id')[:WEEK_TOPIC_LIMIT])
         return _classes(owner), topics
+
+
+MONTH_ITEM_LIMIT = 400
+
+
+def planner_month(identity, first, last):
+    """The planner's month view: assignments due and study-plan topics planned from first to last (inclusive),
+    in one verified transaction. Each list is bounded; more than the limit is reported, never hidden silently."""
+    with student_transaction(identity):
+        owner = identity.student_id
+        assignments = list(_records(Assignment, owner).filter(due_date__gte=first, due_date__lte=last)
+                           .select_related('course').order_by('due_date', 'completed', 'title', 'id')[:MONTH_ITEM_LIMIT + 1])
+        topics = list(_records(StudyTopic, owner).filter(planned_date__gte=first, planned_date__lte=last)
+                      .select_related('plan__course').order_by('planned_date', 'position', 'id')[:MONTH_ITEM_LIMIT + 1])
+        more = len(assignments) > MONTH_ITEM_LIMIT or len(topics) > MONTH_ITEM_LIMIT
+        return assignments[:MONTH_ITEM_LIMIT], topics[:MONTH_ITEM_LIMIT], more
 
 
 def assignment_metrics(identity, today):

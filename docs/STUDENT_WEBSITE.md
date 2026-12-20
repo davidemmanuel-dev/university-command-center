@@ -1168,3 +1168,27 @@ to it ("Open") and shows the colour dot; the Statement of result shows it too.
 
 Colour, notes and week are in Download my data and named in the privacy notice (Last updated 16 December 2026).
 Tests: `web_tests/test_course_page.py`.
+
+## Planner: tabs, month view and assignment priority (UniCommand 2.0, phase 4)
+
+Owner-approved design in `docs/design/unicommand-2.0/` (phase 4). The Planner section's pages share one row
+of tabs (`components/planner_tabs.html`): **Timetable** (the Day View and Week Grid, unchanged), **Month**,
+**Assignments** and **Study plans**.
+
+The **month view** (`/timetable/month/`, `?month=YYYY-MM`, years 2000–2100; anything else answers 400) is a
+Monday-to-Sunday calendar of the month in Africa/Lagos dates. Each day lists the assignments due (late, due
+today, done, and "High" for high priority) and the study-plan topics planned for it, each with its course
+colour. It reads saved records only, through `queries.planner_month` in one signed transaction, at most 400
+assignments and 400 topics (a notice says when there are more). Weekly classes stay on the Timetable. On
+phones and narrow windows it becomes a list of the days that have something on them.
+
+One new field (`academics.0040_assignment_priority`; Supabase files `0034_schema.sql` and `0035_security.sql`):
+
+| Field | Meaning | Runtime may update |
+|---|---|---|
+| `academics_assignment.priority` | `high`, `normal` or `low` (database default `normal`, check constraint) | yes |
+
+Every existing assignment reads as Normal; nothing else changes. The assignment form has three priority pills
+(left out = Normal). The Assignments list marks High and Low and can sort "High priority first" (then the
+earliest deadline). The Timetable's cards show each course's colour. Priority is in Download my data and the
+privacy notice. Tests: `web_tests/test_planner_month.py`.

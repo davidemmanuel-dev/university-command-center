@@ -22,6 +22,7 @@ from academics import queries, services
 from academics.ownership import OwnershipRequired
 from accounts.views import student_required
 from . import charts, data, export, forms, results, search, study_plan
+from . import planner as month_planner
 from .upload_validation import describe_size
 from .data import present
 from .context import DISPLAY_COOKIE, display_theme
@@ -193,13 +194,13 @@ def course_notes(request, identity, identifier):
 def assignment_list(request, identity):
     selector = forms.AssignmentFilter(request.GET)
     if not selector.is_valid():
-        return render(request, 'student_web/assignments.html', {'filter': selector}, status=400)
+        return render(request, 'student_web/assignments.html', {'filter': selector, 'planner_tab': 'assignments'}, status=400)
     today = timezone.localdate()
     page = queries.page(identity, 'assignment', number=selector.cleaned_data['page'] or 1,
                         status=selector.cleaned_data['status'] or 'all', sort=selector.cleaned_data['sort'] or 'due',
                         today=today, search=selector.cleaned_data['q'])
     return render(request, 'student_web/assignments.html', {**page_context(page, request.GET), 'filter': selector,
-                  'today': today})
+                  'today': today, 'planner_tab': 'assignments'})
 
 
 KINDS = {
@@ -331,7 +332,7 @@ def material_list(request, identity):
 def study_plans(request, identity):
     """All study plans, soonest exam first, with progress."""
     return render(request, 'student_web/study_plans.html', {'plans': queries.study_plans(identity),
-                  'today': timezone.localdate()})
+                  'today': timezone.localdate(), 'planner_tab': 'plans'})
 
 
 @protected(('GET', 'POST'))
@@ -452,7 +453,27 @@ def timetable(request, identity):
     days, clashes = data.timetable_days(classes)
     return render(request, 'student_web/timetable.html', {'days': days, 'clashes': clashes,
                   'today': today.weekday(), 'has_classes': any(day['classes'] for day in days),
-                  'view': view, 'selected_day': selected, 'week': data.week_view(days, today, selected, topics)})
+                  'view': view, 'selected_day': selected, 'week': data.week_view(days, today, selected, topics),
+                  'planner_tab': 'timetable'})
+
+
+@protected()
+def timetable_month(request, identity):
+    """The planner's month view (UniCommand 2.0): deadlines and study topics on a calendar; ?month=YYYY-MM."""
+    today = timezone.localdate()
+    first = month_planner.month_of(request.GET.get('month', ''), today)
+    if first is None or set(request.GET) - {'month'}:
+        return error_page(request, 'Month not found', 'Choose a month with the arrows on the month_planner.', 400)
+    start, end = month_planner.bounds(first)
+    assignments, topics, more = queries.planner_month(identity, start, end)
+    previous, following = month_planner.shift(first, -1), month_planner.shift(first, 1)
+    return render(request, 'student_web/timetable_month.html', {
+        'planner_tab': 'month', 'month': first, 'weekdays': month_planner.WEEKDAY_NAMES,
+        'weeks': month_planner.month_grid(first, today, assignments, topics), 'more': more,
+        'summary': month_planner.month_summary([a for a in assignments if a.due_date.month == first.month],
+                                         [t for t in topics if t.planned_date.month == first.month], today),
+        'previous': previous.strftime('%Y-%m') if previous else '', 'following': following.strftime('%Y-%m') if following else '',
+        'this_month': first.year == today.year and first.month == today.month})
 
 
 @protected()

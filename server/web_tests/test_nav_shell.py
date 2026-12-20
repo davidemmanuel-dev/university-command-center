@@ -123,7 +123,7 @@ class DrawerTests(WebsiteCase):
         nav = drawer[drawer.index('<nav aria-label="Mobile navigation">'):drawer.index('</nav>')]
         self.assertEqual(re.findall(r'<a href="[^"]+"(?: aria-current="page")?>([^<]+)</a>', nav),
                          ['Home', 'Results', 'What-If Predictor', 'Target CGPA Planner', 'Courses', 'Semesters',
-                          'Timetable', 'Assignments', 'Study planner', 'Materials', 'Mistake Bank', 'Search notes', 'Settings'])  # UniCommand 2.0 navigation (owner's choice, Dec 2026)
+                          'Timetable', 'Assignments', 'Study planner', 'Study centre', 'Materials', 'Mistake Bank', 'Search notes', 'Settings'])  # UniCommand 2.0 navigation (owner's choice, Dec 2026)
         self.assertEqual(re.findall(r'nav-group" aria-hidden="true">([^<]+)</p>', nav),
                          ['Results', 'Courses', 'Planner', 'Study', 'Account'])
         self.assertLess(nav.index('Settings</a>'), nav.index('>Logout</button>'))
@@ -137,7 +137,7 @@ class FiveSectionTests(WebsiteCase):
     phone the section's tab stays highlighted on all of its pages."""
     SECTIONS = {'Home': ('dashboard',), 'Results': ('overview', 'predictor', 'planner'),
                 'Courses': ('course-list', 'semester-list'), 'Planner': ('timetable', 'assignment-list', 'study-plans'),
-                'Study': ('material-list', 'mistakes', 'material-search')}
+                'Study': ('study', 'material-list', 'mistakes', 'material-search')}
 
     def test_each_page_lights_up_its_section_tab(self):
         self.login()

@@ -1192,3 +1192,24 @@ Every existing assignment reads as Normal; nothing else changes. The assignment 
 (left out = Normal). The Assignments list marks High and Low and can sort "High priority first" (then the
 earliest deadline). The Timetable's cards show each course's colour. Priority is in Download my data and the
 privacy notice. Tests: `web_tests/test_planner_month.py`.
+
+## Study centre (UniCommand 2.0, phase 5)
+
+Owner-approved design in `docs/design/unicommand-2.0/` (phase 5). **Study** in the sidebar and the phone tab
+bar now opens `/study/` (owner-only), the Study section's overview. The section's pages share one row of
+tabs (`components/study_tabs.html`): **Overview**, **Materials**, **Mistake bank** and **Search notes**.
+
+The overview reads only, through `queries.study_hub` in one signed transaction, and saves nothing:
+
+- progress tiles: the study streak (the same days and rules as Home), revision done for exams still ahead
+  (topics ticked of all topics, and how many earlier topics are behind), AI study tools used today against
+  the daily limit, and the mistake bank's size;
+- **Revision this week**: unticked study-plan topics planned for today and the next six days (12 at most),
+  each linking to its plan;
+- **Exams ahead**: study plans whose exam is today or later, with their progress;
+- **Study tools**: Quiz, Flashcards and Summary with how many of each are saved, and the four newest study
+  files with their Study tools button;
+- the mistake bank (practise or open it) and the most recent saved results.
+
+No new data is stored. Practice exams are not on this page: they are planned for Pro and need their own
+reviewed task. Tests: `web_tests/test_study_centre.py`.

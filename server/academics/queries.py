@@ -288,6 +288,35 @@ def dashboard_reads(identity, today):
                 scale, bands, days, started)
 
 
+STUDY_HUB_TOPICS = 12
+STUDY_HUB_MATERIALS = 4
+
+
+def study_hub(identity, today):
+    """The Study centre (UniCommand 2.0) in ONE verified transaction: today's AI use and recent results,
+    saved results per tool, the mistake bank size, study files, the study streak days, the study plans
+    that are still ahead and the next seven days of unticked topics. Reads only."""
+    with student_transaction(identity):
+        owner = identity.student_id
+        panel = _ai_panel(owner)
+        _, studied = _started(owner, with_activity=True)
+        per_tool = dict(_records(StudyAiResult, owner).order_by().values_list('tool').annotate(n=Count('id')))
+        mistakes = _records(QuizMistake, owner).count()
+        materials = list(_records(StudyMaterial, owner).select_related('course')
+                         .order_by('-created_at', 'id')[:STUDY_HUB_MATERIALS + 1])
+        plans = list(_records(StudyPlan, owner).filter(exam_date__gte=today).select_related('course')
+                     .annotate(topic_count=Count('topics'), done_count=Count('topics', filter=Q(topics__done=True)))
+                     .order_by('exam_date', 'id')[:MAX_PLANS])
+        topics = list(_records(StudyTopic, owner).filter(done=False, planned_date__gte=today,
+                                                         planned_date__lte=today + timedelta(days=6))
+                      .select_related('plan__course').order_by('planned_date', 'position', 'id')[:STUDY_HUB_TOPICS + 1])
+        behind = _records(StudyTopic, owner).filter(done=False, planned_date__lt=today, plan__exam_date__gte=today).count()
+        return {'panel': panel, 'days': studied | panel.pop('active_days'), 'per_tool': per_tool, 'mistakes': mistakes,
+                'materials': materials[:STUDY_HUB_MATERIALS], 'more_materials': len(materials) > STUDY_HUB_MATERIALS,
+                'plans': plans, 'topics': topics[:STUDY_HUB_TOPICS], 'more_topics': len(topics) > STUDY_HUB_TOPICS,
+                'behind': behind}
+
+
 STREAK_WINDOW_DAYS = 60
 
 

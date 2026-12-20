@@ -42,6 +42,7 @@ urlpatterns = [
     path('settings/class-bands/reset/', views.class_bands_reset, name='class-bands-reset'),
     path('settings/export/', views.data_export, name='data-export'),
     path('materials/new/', views.material_upload, name='material-upload'),
+    path('study/', views.study_centre, name='study'),
     path('materials/', views.material_list, name='material-list'),
     path('timetable/', views.timetable, name='timetable'),
     path('timetable/month/', views.timetable_month, name='timetable-month'),

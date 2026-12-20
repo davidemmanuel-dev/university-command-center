@@ -178,7 +178,7 @@ class StudentRecords:
 
 
 semesters = StudentRecords(Semester, {"label", "display_order"})
-courses = StudentRecords(Course, {"semester_id", "original_code", "name", "credit_units", "actual_grade"},
+courses = StudentRecords(Course, {"semester_id", "original_code", "name", "credit_units", "actual_grade", "colour", "notes"},
                          ("semester_id", Semester))
 assignments = StudentRecords(Assignment, {"course_id", "title", "due_date", "completed"},
                              ("course_id", Course))
@@ -223,14 +223,14 @@ study_topics = StudentRecords(StudyTopic, {"plan_id", "title", "position", "plan
 
 class MaterialRecords(StudentRecords):
     """File facts are set once at upload; afterwards only title and course may change."""
-    updatable = frozenset({"course_id", "title"})
+    updatable = frozenset({"course_id", "title", "week"})
 
     def update(self, identity, identifier, *, version, **fields):
         if not fields.keys() <= self.updatable:
             raise InvalidRecord()
         return super().update(identity, identifier, version=version, **fields)
 
-    def create_with_file(self, identity, *, title, course_id, original_filename, file_type, content):
+    def create_with_file(self, identity, *, title, course_id, original_filename, file_type, content, week=None):
         """Save a checked material and its bytes together, or neither."""
         if type(content) is not bytes:
             raise InvalidRecord()
@@ -248,7 +248,7 @@ class MaterialRecords(StudentRecords):
                         or (usage["total"] or 0) + len(content) > MAX_STORED_BYTES_PER_STUDENT):
                     raise StorageQuotaExceeded()
                 material = self.create(identity, title=title, course_id=course_id, original_filename=original_filename,
-                                       file_type=file_type, size_bytes=len(content))
+                                       file_type=file_type, size_bytes=len(content), week=week)
                 stored = MaterialFile(owner_id=owner, material_id=material.pk, content=content,
                                       sha256=fingerprint(content))
                 stored._state.db = alias
@@ -291,7 +291,7 @@ class MaterialRecords(StudentRecords):
                        .values_list("material_id", flat=True))
 
 
-materials = MaterialRecords(StudyMaterial, {"course_id", "title", "original_filename", "file_type", "size_bytes"},
+materials = MaterialRecords(StudyMaterial, {"course_id", "title", "original_filename", "file_type", "size_bytes", "week"},
                             ("course_id", Course))
 
 

@@ -1,0 +1,58 @@
+/* UniCommand 2.0 course colours and course page (docs/design/unicommand-2.0, phase 3). Eight course colours
+   (blue, violet, teal, amber, pink, olive, cyan, orange); dark mode softens them in theme-dark.css.
+   Colour only says "which course"; it is never the only way something is shown. */
+:root{--course-1:#2563EB;--course-2:#7C3AED;--course-3:#0E9F8E;--course-4:#D97706;--course-5:#DB2777;--course-6:#4D7C0F;--course-7:#0E7490;--course-8:#B45309}
+.course-c1{--course:var(--course-1)}.course-c2{--course:var(--course-2)}.course-c3{--course:var(--course-3)}.course-c4{--course:var(--course-4)}
+.course-c5{--course:var(--course-5)}.course-c6{--course:var(--course-6)}.course-c7{--course:var(--course-7)}.course-c8{--course:var(--course-8)}
+.course-dot{display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--course,var(--color-border-control));margin-right:7px;vertical-align:.05em;flex:none}
+/* Course form: the colour choices are pills with a swatch before each name (Automatic has none). */
+#id_colour{display:flex;flex-wrap:wrap;gap:8px}
+#id_colour>div{margin:0}
+#id_colour label{display:inline-flex;align-items:center;gap:8px;min-height:40px;margin:0;padding:6px 14px 6px 10px;border:1px solid var(--color-border-subtle);border-radius:999px;font-weight:600;cursor:pointer;background:var(--color-surface)}
+#id_colour label:has(input:checked){border-color:var(--color-primary);box-shadow:0 0 0 1px var(--color-primary)}
+.form-field #id_colour input[type=radio]{width:18px;height:18px;min-height:0;margin:0;padding:0;accent-color:var(--color-primary)}
+#id_colour>div:nth-child(n+2) label::after{content:"";width:14px;height:14px;border-radius:4px;order:1}
+#id_colour>div:nth-child(2) label::after{background:var(--course-1)}#id_colour>div:nth-child(3) label::after{background:var(--course-2)}
+#id_colour>div:nth-child(4) label::after{background:var(--course-3)}#id_colour>div:nth-child(5) label::after{background:var(--course-4)}
+#id_colour>div:nth-child(6) label::after{background:var(--course-5)}#id_colour>div:nth-child(7) label::after{background:var(--course-6)}
+#id_colour>div:nth-child(8) label::after{background:var(--course-7)}#id_colour>div:nth-child(9) label::after{background:var(--course-8)}
+
+/* The course page. */
+.course-page{display:grid;gap:16px;margin:0 0 16px}
+.course-back{margin:0}
+.course-hero{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding:20px 22px;background:var(--color-surface);border:1px solid var(--color-border-subtle);border-left:6px solid var(--course);border-radius:14px;box-shadow:0 1px 2px var(--color-shadow)}
+.course-hero h1{margin:2px 0 6px}
+.course-code{margin:0;font-weight:700;letter-spacing:.02em;color:var(--color-text-muted)}
+.course-meta{margin:0;color:var(--color-text-muted)}
+.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.course-card{background:var(--color-surface);border:1px solid var(--color-border-subtle);border-radius:14px;padding:18px 20px;min-width:0;box-shadow:0 1px 2px var(--color-shadow)}
+.course-card h2{margin:0 0 12px;font-family:var(--font-ui);font-size:1rem;font-weight:650}
+.course-card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.course-card-head h2{margin:0}
+.course-bar{margin:0 0 12px}
+.course-bar p{display:flex;justify-content:space-between;margin:0 0 4px;font-size:.875rem}
+.course-bar p span{color:var(--color-text-muted)}
+.course-bar meter{width:100%;height:8px}
+.course-bar meter::-webkit-meter-optimum-value{background:var(--course)}
+.course-bar meter::-moz-meter-bar{background:var(--course)}
+.course-week{margin:14px 0 6px;font-family:var(--font-ui);font-size:.8rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--color-text-muted)}
+.course-week-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0 6px}
+.course-week-row .course-week{margin:0}
+.course-list{list-style:none;margin:0;padding:0}
+.course-list li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0 10px 12px;border-left:3px solid var(--course);margin-bottom:8px;min-width:0}
+.course-list li.is-done{border-left-color:var(--color-border-subtle)}
+.course-list li.is-done strong{color:var(--color-text-muted)}
+.course-list div:first-child{display:grid;min-width:0}
+.course-list strong{font-weight:600;overflow-wrap:anywhere}
+.course-list span{font-size:.8rem;color:var(--color-text-muted)}
+.course-list .action-row{flex-wrap:wrap;justify-content:flex-end;margin:0}
+.course-pill{display:inline-block;flex:none;border-radius:999px;font-size:.72rem;font-weight:600;padding:2px 9px;background:var(--color-surface-raised);color:var(--color-text-muted)}
+.course-list .course-pill.is-ok{background:var(--color-success-bg);color:var(--color-success-text)}
+.course-list .course-pill.is-soon{background:var(--color-warning-bg);color:var(--color-warning-text)}
+.course-list .course-pill.is-late{background:var(--color-error-bg);color:var(--color-error-text)}
+.course-empty{margin:4px 0 0;font-size:.875rem;color:var(--color-text-muted)}
+.course-notes textarea{min-height:7rem}
+@media (max-width:900px){.course-grid{grid-template-columns:minmax(0,1fr)}.course-hero{flex-direction:column;align-items:flex-start}}
+@media (max-width:640px){.course-list li{flex-direction:column;align-items:flex-start}.course-list .action-row{justify-content:flex-start}}
+/* Courses list: the colour dot sits beside the code. */
+.course-table th .course-dot+.code{display:inline}

@@ -7,6 +7,8 @@ which keeps predictions separate and never saves them.
 """
 from decimal import Decimal
 
+from .templatetags.course_tags import colour_of
+
 # (url name, tab label). The order is the approved design's order.
 TABS = (('overview', 'Statement of result'), ('results-calculator', 'CGPA calculator'),
         ('predictor', 'What-if simulator'), ('planner', 'Target planner'), ('results-history', 'History'))
@@ -33,15 +35,17 @@ def statement(workspace, breakdown, selected):
     if not selected:
         graded = [row for row in rows if row['gpa'] is not None]
         selected = (graded or rows)[-1]['semester']
-    names = {}
+    names, colours = {}, {}
     for record in workspace['records']:
-        code = record['code']
-        names.setdefault(code, record['name'])  # first record per code, like the calculations
+        names.setdefault(record['code'], record['name'])  # first record per code, like the calculations
+    for course in workspace['courses']:
+        colours.setdefault(course.normalized_code, colour_of(course))
     summary_rows = {row['semester']: row for row in workspace['summary']['semesters']}
     pills = [{'id': row['semester'], 'label': row['label'], 'active': row['semester'] == selected,
               'in_progress': summary_rows[row['semester']]['ungraded'] > 0} for row in rows]
     row = by_id[selected]
-    courses = [{**course, 'name': names.get(course['code'], '')} for course in row['courses']]
+    courses = [{**course, 'name': names.get(course['code'], ''), 'colour': colours.get(course['code'], 1)}
+               for course in row['courses']]
     return {'empty': False, 'pills': pills, 'semester': row, 'courses': courses,
             'graded_semesters': sum(1 for item in rows if item['gpa'] is not None),
             'in_progress': summary_rows[selected]['ungraded'] > 0}

@@ -121,6 +121,14 @@ class Command(BaseCommand):
             if cursor.fetchone()[0]:
                 cursor.execute(sql.SQL("GRANT UPDATE (answered_by, answered_by_model) ON public.academics_studyairequest TO {}")
                                .format(sql.Identifier(role)))
+            # UniCommand 2.0 course page (academics.0039): course colour and notes, material week. Granted only
+            # once the columns exist, so provisioning an older (rolled-back) schema still works.
+            cursor.execute("""SELECT count(*) = 3 FROM pg_attribute WHERE NOT attisdropped AND (
+                              (attrelid = 'public.academics_course'::regclass AND attname IN ('colour', 'notes'))
+                              OR (attrelid = 'public.academics_studymaterial'::regclass AND attname = 'week'))""")
+            if cursor.fetchone()[0]:
+                cursor.execute(sql.SQL("GRANT UPDATE (colour, notes) ON public.academics_course TO {}").format(sql.Identifier(role)))
+                cursor.execute(sql.SQL("GRANT UPDATE (week) ON public.academics_studymaterial TO {}").format(sql.Identifier(role)))
             # Grade scale (academics.0025): the student's 4- or 5-point choice. Granted only once the
             # column exists, so provisioning an older (rolled-back) schema still works.
             cursor.execute("""SELECT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = 'public.academics_studentprofile'::regclass

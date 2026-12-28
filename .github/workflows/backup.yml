@@ -17,7 +17,9 @@ concurrency:
 
 jobs:
   backup:
-    if: github.repository == 'jordandavid1812-creator/university-command-center'
+    # Only the owner's repository (forks have no backup secrets). After renaming the repository or
+    # its account, update this name, or every scheduled backup is silently skipped.
+    if: github.repository == 'davidemmanuel-dev/university-command-center'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:

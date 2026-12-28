@@ -74,7 +74,7 @@ On GitHub: the repository → **Settings → Deploy keys → Add deploy key**, p
 **Allow write access** unticked. Then:
 
 ```bash
-GIT_SSH_COMMAND="ssh -i ~/.ssh/ucc_deploy" git clone git@github.com:jordandavid1812-creator/university-command-center.git
+GIT_SSH_COMMAND="ssh -i ~/.ssh/ucc_deploy" git clone git@github.com:davidemmanuel-dev/university-command-center.git
 cd university-command-center
 ```
 

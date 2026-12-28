@@ -99,6 +99,12 @@ class BackupWorkflowTests(unittest.TestCase):
             self.assertRegex(line, r'@[0-9a-f]{40}$')
         self.assertNotIn('echo $PGPASSWORD', workflow)
 
+    def test_workflow_names_the_current_repository(self):
+        # The repository was renamed in December 2026; the old name made every backup skip.
+        workflow = (REPO / '.github' / 'workflows' / 'backup.yml').read_text()
+        self.assertIn("if: github.repository == 'davidemmanuel-dev/university-command-center'", workflow)
+        self.assertNotIn('jordandavid1812-creator', workflow)
+
 
 if __name__ == '__main__':
     unittest.main()

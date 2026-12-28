@@ -1,7 +1,8 @@
 {% extends 'accounts/base.html' %}
 {% block title %}Search study files · UniCommand{% endblock %}
-{% block extra_styles %}{% load static %}<link rel="stylesheet" href="{% static 'student_web/search.css' %}">{% endblock %}
+{% block extra_styles %}{% load static %}<link rel="stylesheet" href="{% static 'student_web/search.css' %}"><link rel="stylesheet" href="{% static 'student_web/planner.css' %}">{% endblock %}
 {% block content %}<div class="page-heading"><div><p class="eyebrow">Your study materials</p><h1>Search study files</h1><p>Find words in every file you have uploaded. Only your own files are searched, and nothing is sent anywhere.</p></div><a class="button secondary" href="{% url 'student_web:material-list' %}">Back to study materials</a></div>
+{% include 'student_web/components/study_tabs.html' %}
 <section class="panel"><form method="get" class="stacked-form search-form" role="search">{% include 'student_web/components/form_fields.html' %}<button class="button" type="submit">Search</button></form></section>
 {% if results != None %}<section class="panel" aria-labelledby="results-heading"><h2 id="results-heading">{% if results %}{{ results|length }}{% if more %}+{% endif %} file{{ results|length|pluralize }} with “{{ words }}”{% else %}No files contain “{{ words }}”{% endif %}</h2>
 {% if waiting %}<p class="notice info" role="status">{{ waiting }} file{{ waiting|pluralize }} {{ waiting|pluralize:"is,are" }} still being prepared for search. Search again in a moment to include {{ waiting|pluralize:"it,them" }}.</p>{% endif %}

@@ -6,8 +6,9 @@ from django.conf import settings
 from accounts.forms import FullNameField
 from grading_policy import LEGACY_POLICY
 from academic_logic import CLASS_NAMES, checked_bands, checked_credits, checked_target, checked_grade, GRADE_POINTS
-from academics.models import CLASS_KINDS, GRADING_SCALES, LEVEL_CHOICES, WEEKDAYS, Course
+from academics.models import ASSIGNMENT_PRIORITIES, CLASS_KINDS, GRADING_SCALES, LEVEL_CHOICES, MAX_COURSE_NOTES, MAX_WEEK, WEEKDAYS, Course
 from academics.queries import MAX_PREDICTION_COURSES, WorkspaceLimit
+from .templatetags.course_tags import COLOUR_NAMES
 from .upload_validation import (MAX_UPLOAD_BYTES, describe_size, validate_pdf_content, validate_text_content,
                                 validate_upload_metadata)
 
@@ -47,6 +48,14 @@ class StrictForm(forms.Form):
         return values
 
 
+class CourseNotesForm(StrictForm):
+    """The student's own notes on a course page (plain text, shown only to them)."""
+    notes = forms.CharField(required=False, max_length=MAX_COURSE_NOTES, label='Notes', strip=True,
+                            widget=forms.Textarea(attrs={'rows': 5}),
+                            help_text=f'Only you can see these. Up to {MAX_COURSE_NOTES:,} characters.')
+    version = forms.IntegerField(min_value=1, widget=forms.HiddenInput)
+
+
 class SemesterForm(StrictForm):
     label = forms.CharField(max_length=120, label='Semester label', help_text='For example, Year 1 · First semester. Labels do not set chronological order.')
     display_order = forms.IntegerField(min_value=0, max_value=2147483647, initial=0, help_text='Lower numbers appear first. This does not mark a semester as current.')
@@ -61,6 +70,11 @@ class CourseForm(StrictForm):
     semester_id = forms.TypedChoiceField(coerce=uuid.UUID, label='Semester', help_text='Only your semesters are available. Create one first if this list is empty.')
     actual_grade = forms.ChoiceField(required=False, choices=[('', 'Ungraded')] + [(g, g) for g in GRADE_POINTS],
                                     help_text='A=5, B=4, C=3, D=2, E=1, F=0. Ungraded is excluded from GPA.')
+    # UniCommand 2.0: the course's colour on the timetable, statement and course page (display only).
+    colour = forms.TypedChoiceField(required=False, coerce=int, empty_value=None, label='Colour',
+                                    widget=forms.RadioSelect,
+                                    choices=[('', 'Automatic')] + [(str(n), name) for n, name in enumerate(COLOUR_NAMES, 1)],
+                                    help_text='Helps you spot this course everywhere. Automatic picks one for you.')
 
     def __init__(self, *args, semesters, policy=LEGACY_POLICY, **kwargs):
         super().__init__(*args, **kwargs)
@@ -86,10 +100,16 @@ class AssignmentForm(StrictForm):
     due_date = forms.DateField(widget=forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'), input_formats=['%Y-%m-%d'],
                                help_text='Deadlines use the Africa/Lagos calendar date. Overdue tasks stay in your records.')
     completed = forms.BooleanField(required=False, label='This assignment is complete')
+    # UniCommand 2.0 planner: High work is listed first when sorting by importance. Left out = Normal.
+    priority = forms.ChoiceField(required=False, label='Priority', choices=ASSIGNMENT_PRIORITIES, initial='normal',
+                                 widget=forms.RadioSelect, help_text='High priority work is marked in your planner.')
 
     def __init__(self, *args, courses, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['course_id'].choices = [('', 'Choose a course')] + [(str(c.pk), f'{c.normalized_code} · {c.name}') for c in courses]
+
+    def clean_priority(self):
+        return self.cleaned_data.get('priority') or 'normal'
 
 class ClassSessionForm(StrictForm):
     """One weekly class on the timetable."""
@@ -193,6 +213,8 @@ class TopicDoneForm(VersionForm):
 class MaterialUploadForm(StrictForm):
     title = forms.CharField(max_length=200, label='Material title', help_text='For example, Week 3 lecture notes.')
     course_id = forms.TypedChoiceField(coerce=uuid.UUID, label='Course', help_text='Only your courses are available.')
+    week = forms.IntegerField(required=False, min_value=1, max_value=MAX_WEEK, label='Week',
+                              help_text=f'The teaching week, 1 to {MAX_WEEK}. The course page groups materials by week.')
     file = forms.FileField(max_length=255, label='File',
                            help_text='PDF or UTF-8 TXT, up to 10 MiB. The file is checked, then stored privately for you.')
 
@@ -318,6 +340,8 @@ class DisplayForm(StrictForm):
 class StatusForm(StrictForm):
     version = forms.IntegerField(min_value=1, max_value=2**63 - 2, widget=forms.HiddenInput())
     completed = forms.ChoiceField(choices=[('true', 'Complete'), ('false', 'Pending')])
+    # Home's "Mark as done" sends back=home to return there; only this one fixed value is accepted.
+    back = forms.ChoiceField(choices=[('home', 'Home')], required=False, widget=forms.HiddenInput())
 
 
 class PageForm(StrictForm):
@@ -344,7 +368,8 @@ class AssignmentFilter(PageForm):
                         widget=forms.TextInput(attrs={'type': 'search'}))
     status = forms.ChoiceField(required=False, choices=[('all', 'All assignments'), ('pending', 'Pending'),
                     ('completed', 'Completed'), ('upcoming', 'Upcoming'), ('overdue', 'Overdue')])
-    sort = forms.ChoiceField(required=False, label='Sort by deadline', choices=[('due', 'Earliest first'), ('latest', 'Latest first')])
+    sort = forms.ChoiceField(required=False, label='Sort by', choices=[('due', 'Earliest deadline first'), ('latest', 'Latest deadline first'),
+                                                                       ('priority', 'High priority first')])
 
 
 class PredictorForm(StrictForm):

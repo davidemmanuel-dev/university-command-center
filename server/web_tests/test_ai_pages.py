@@ -295,7 +295,8 @@ class RequestAndResultTests(AiCase):
     def test_study_materials_is_highlighted_on_every_ai_page(self):
         page = self.make("summary", SUMMARY)
         saved = page.context["saved"]
-        active = '<a class="nav-link active" href="/materials/" aria-current="page">'
+        # UniCommand 2.0 Study centre: Materials is now a page under Study, so its link is a sub-link.
+        active = '<a class="nav-link active nav-sub" href="/materials/" aria-current="page">'
         for url in (self.url("ai-tools"), self.url("ai-result", saved.pk), self.url("ai-request", saved.request_id)):
             response = self.client_a.get(url, follow=True)
             with self.subTest(url=url):

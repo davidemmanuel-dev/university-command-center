@@ -6,7 +6,7 @@ from django.contrib.auth import BACKEND_SESSION_KEY, HASH_SESSION_KEY, SESSION_K
 from django.contrib.sessions.backends.db import SessionStore
 from django.utils.crypto import constant_time_compare
 from .backends import StudentBackend
-from .boundary import require_auth_role
+from .boundary import ensure_auth_role
 
 
 @dataclass(frozen=True)
@@ -22,7 +22,7 @@ def session_student(session_key):
     """Revalidate DB session signature/expiry, backend, password hash, active + verified status."""
     if not isinstance(session_key, str) or len(session_key) != 32 or not session_key.isalnum():
         return None
-    require_auth_role()
+    ensure_auth_role()
     session = SessionStore(session_key=session_key).load()
     if session.get(BACKEND_SESSION_KEY) != "accounts.backends.StudentBackend":
         return None

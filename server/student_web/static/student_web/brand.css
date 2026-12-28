@@ -51,7 +51,7 @@ h3{font-weight:700}
 .brand,.public-shell .brand.public-brand{font-size:1.1875rem}
 
 /* Navigation: the current page carries a brass edge. */
-.nav-link.active{box-shadow:inset 3px 0 0 var(--color-brass)}
+.nav-link.active{box-shadow:inset 3px 0 0 var(--color-primary)}
 
 /* Buttons: confident, with a soft emerald lift on the main action. */
 .button{border-radius:var(--radius-control);font-weight:700;letter-spacing:.005em}

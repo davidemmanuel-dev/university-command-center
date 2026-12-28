@@ -19,7 +19,8 @@ class StandingTests(WebsiteCase):
                                 credit_units=Decimal('3'), actual_grade=None)
 
     def test_overview_shows_the_chart_the_working_and_the_scale(self):
-        page = self.client_a.get(reverse('student_web:overview'))
+        # UniCommand 2.0 Results hub: the chart is on the History tab, the working and scale on the CGPA calculator.
+        page = self.client_a.get(reverse('student_web:results-history'))
         html = page.content.decode()
         # Chart: one bar per graded semester, the CGPA reference line and its direct label.
         self.assertEqual(len(re.findall(r'<g class="standing-bar"><rect class="standing-hit"', html)), 2)
@@ -27,6 +28,8 @@ class StandingTests(WebsiteCase):
         # CGPA = (3x4 + 2x5 + 4x3) / 9 = 34/9 = 3.78
         self.assertContains(page, 'CGPA 3.78')
         self.assertContains(page, 'role="img" aria-label="Bar chart of GPA for each semester, with overall CGPA 3.78.')
+        page = self.client_a.get(reverse('student_web:results-calculator'))
+        html = page.content.decode()
         # Breakdown: each course's working, semester GPAs and the overall division.
         self.assertContains(page, '3 × 4 = 12')
         self.assertContains(page, '2 × 5 = 10')
@@ -48,11 +51,12 @@ class StandingTests(WebsiteCase):
                                  fetch_redirect_response=False)
 
     def test_no_grades_means_no_chart(self):
-        self.assertContains(self.client_b.get(reverse('student_web:overview')), '<svg', count=1)
+        self.assertContains(self.client_b.get(reverse('student_web:results-history')), '<svg', count=1)
         course = services.courses.retrieve(self.identity_b, self.course_b.pk)
         services.courses.update(self.identity_b, course.pk, version=course.record_version, actual_grade=None)
-        page = self.client_b.get(reverse('student_web:overview'))
-        self.assertNotContains(page, '<svg')
+        self.assertNotContains(self.client_b.get(reverse('student_web:results-history')), '<svg')
+        self.assertNotContains(self.client_b.get(reverse('student_web:overview')), '<svg')
+        page = self.client_b.get(reverse('student_web:results-calculator'))
         self.assertContains(page, 'Not graded yet: not counted')
         self.assertContains(page, 'No graded courses yet.')
 

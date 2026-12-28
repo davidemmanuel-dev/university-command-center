@@ -37,19 +37,20 @@ class ReminderTests(WebsiteCase):
     def test_due_this_week_shows_each_day_with_counts_and_courses(self):
         page = self.dashboard()
         html = page.content.decode()
-        self.assertContains(page, '<h2 id="week-title">Due this week</h2>', html=False)
-        self.assertContains(page, '5 pending assignments due in the next 7 days')
-        week = html.split('id="week-title"')[1].split('</section>')[0]
-        self.assertIn('<time datetime="2026-11-18">Today</time>', week)
-        self.assertIn('<time datetime="2026-11-19">Tomorrow</time>', week)
-        self.assertIn('<time datetime="2026-11-20">Fri 20 Nov</time>', week)
-        days = week.split('<li class="week-day')[1:]
+        # Home's "Next 7 days" strip (the older "Due this week" section was folded into it).
+        self.assertContains(page, '<h3 id="home-week-h">Next 7 days</h3>', html=False)
+        week = html.split('id="home-week-h"')[1].split('</article>')[0]
+        self.assertIn('<span class="home-pill">5 due</span>', week)
+        self.assertIn('<time datetime="2026-11-18">Wed 18</time> · Today', week)
+        self.assertIn('<time datetime="2026-11-20">Fri 20</time>', week)
+        days = week.split('<li')[1:]
         self.assertEqual(len(days), 7)
-        self.assertIn('1 due<span>ONE</span>', days[0])
-        self.assertIn('3 due<span>ONE, TWO</span>', days[1])
-        self.assertIn('Nothing due', days[2])
-        self.assertIn('1 due<span>ONE</span>', days[6])
-        # Titles stay in "Upcoming deadlines"; nothing past the week, completed or overdue is counted.
+        self.assertIn('ONE due', days[0])
+        self.assertIn('ONE due', days[1])
+        self.assertIn('TWO due', days[1])
+        self.assertIn('Free', days[2])
+        self.assertIn('ONE due', days[6])
+        # Titles stay in "Upcoming assignments"; nothing past the week, completed or overdue is counted.
         for absent in ('Synthetic due in six days', 'Synthetic due in seven days', 'Synthetic done today',
                        'Synthetic A task'):
             self.assertNotIn(absent, week)
@@ -63,7 +64,7 @@ class ReminderTests(WebsiteCase):
     def test_other_students_never_see_these(self):
         page = self.dashboard(self.client_b)
         self.assertNotContains(page, 'Synthetic due today')
-        self.assertContains(page, 'Nothing due in the next 7 days.')
+        self.assertContains(page, '<span class="home-pill">0 due</span>', html=False)
 
     def test_settings_explains_the_pop_ups_without_javascript(self):
         page = self.client_a.get(reverse('student_web:settings'))

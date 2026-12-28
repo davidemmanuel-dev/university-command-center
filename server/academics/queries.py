@@ -6,7 +6,7 @@ querysets or use the migration connection. Mutations remain in academics.service
 from dataclasses import dataclass
 from datetime import timedelta
 from django.core.paginator import Paginator, EmptyPage
-from django.db.models import Count, Q
+from django.db.models import Case, Count, F, Q, Value, When
 from .models import (ProWaitlist, ProfilePhoto, Assignment, ClassSession, Course, StudyPlan, StudyTopic, MaterialFile, Semester, StudentProfile, StudyAiRequest, StudyAiResult,
                      StudyMaterial, QuizMistake, DailyTask, MAX_MISTAKES_PER_STUDENT, MAX_DAILY_TASKS, DAILY_TASK_KEEP_DAYS)
 from .ownership import database_alias, student_transaction
@@ -87,7 +87,7 @@ def page(identity, kind, *, number=1, semester_id=None, status='all', sort='due'
                 records = records.filter(semester_id=record_id(semester_id))
         elif kind == 'assignment':
             records = records.select_related('course')
-            if status not in ('all', 'pending', 'completed', 'upcoming', 'overdue') or sort not in ('due', 'latest'):
+            if status not in ('all', 'pending', 'completed', 'upcoming', 'overdue') or sort not in ('due', 'latest', 'priority'):
                 raise InvalidRecord()
             if status != 'all':
                 records = records.filter(completed=(status == 'completed'))
@@ -95,7 +95,12 @@ def page(identity, kind, *, number=1, semester_id=None, status='all', sort='due'
                 if today is None:
                     raise InvalidRecord()
                 records = records.filter(**{'due_date__gte' if status == 'upcoming' else 'due_date__lt': today})
-            records = records.order_by('-due_date' if sort == 'latest' else 'due_date', 'id')
+            if sort == 'priority':
+                # High, then Normal, then Low; the earliest deadline first within each.
+                rank = Case(When(priority='high', then=Value(0)), When(priority='low', then=Value(2)), default=Value(1))
+                records = records.order_by(rank, 'due_date', 'id')
+            else:
+                records = records.order_by('-due_date' if sort == 'latest' else 'due_date', 'id')
         if search:
             if kind == 'course':
                 records = records.filter(Q(normalized_code__icontains=search) | Q(name__icontains=search))
@@ -170,6 +175,28 @@ def _classes(owner, weekday=None):
 
 
 MAX_PLANS = 100
+HOME_PLANS = 4  # study plans shown in Home's Study progress (soonest exam first)
+
+
+MAX_COURSE_PAGE_ROWS = 200  # assignments, materials and study topics shown on one course page
+
+
+def course_page(identity, identifier):
+    """One course with its semester, assignments, study materials and study topics, for the course page
+    (UniCommand 2.0), in one verified read. RecordNotFound for another student's or an unknown course."""
+    with student_transaction(identity):
+        owner = identity.student_id
+        try:
+            course = _records(Course, owner).select_related('semester').get(pk=record_id(identifier))
+        except Course.DoesNotExist:
+            raise RecordNotFound() from None
+        assignments = list(_records(Assignment, owner).filter(course_id=course.pk)
+                           .order_by('completed', 'due_date', 'id')[:MAX_COURSE_PAGE_ROWS])
+        materials = list(_records(StudyMaterial, owner).filter(course_id=course.pk)
+                         .order_by(F('week').asc(nulls_last=True), 'created_at', 'id')[:MAX_COURSE_PAGE_ROWS])
+        topics = list(_records(StudyTopic, owner).filter(plan__course_id=course.pk).select_related('plan')
+                      .order_by('plan__exam_date', 'plan_id', 'planned_date', 'position', 'id')[:MAX_COURSE_PAGE_ROWS])
+        return course, assignments, materials, topics
 
 
 def study_plans(identity):
@@ -218,6 +245,22 @@ def timetable_week(identity, monday):
         return _classes(owner), topics
 
 
+MONTH_ITEM_LIMIT = 400
+
+
+def planner_month(identity, first, last):
+    """The planner's month view: assignments due and study-plan topics planned from first to last (inclusive),
+    in one verified transaction. Each list is bounded; more than the limit is reported, never hidden silently."""
+    with student_transaction(identity):
+        owner = identity.student_id
+        assignments = list(_records(Assignment, owner).filter(due_date__gte=first, due_date__lte=last)
+                           .select_related('course').order_by('due_date', 'completed', 'title', 'id')[:MONTH_ITEM_LIMIT + 1])
+        topics = list(_records(StudyTopic, owner).filter(planned_date__gte=first, planned_date__lte=last)
+                      .select_related('plan__course').order_by('planned_date', 'position', 'id')[:MONTH_ITEM_LIMIT + 1])
+        more = len(assignments) > MONTH_ITEM_LIMIT or len(topics) > MONTH_ITEM_LIMIT
+        return assignments[:MONTH_ITEM_LIMIT], topics[:MONTH_ITEM_LIMIT], more
+
+
 def assignment_metrics(identity, today):
     with student_transaction(identity):
         return _assignment_metrics(identity.student_id, today)
@@ -234,13 +277,44 @@ def dashboard_reads(identity, today):
         row = _records(StudentProfile, owner).values_list('display_name', 'grading_scale', *CLASS_BAND_FIELDS).first()
         name, scale, bands = (row[0], row[1], row[2:]) if row else ('', 'five', ())
         panel = _ai_panel(owner)
-        started, studied, tasks = _started(owner, with_activity=True, tasks_on=today)
+        started, studied, tasks, plans = _started(owner, with_activity=True, tasks_on=today, plans_after=today)
         # Study streak: days with study activity, from the AI count query and the checklist query
         # (no extra reads, nothing new stored).
         days = studied | panel.pop('active_days')
+        # Home (UniCommand 2.0): the whole weekly timetable (today's classes are picked from it, so the
+        # next seven days can show each day's classes); the study plans come in the checklist UNION.
         return (semesters, records, totals, upcoming, name or '', panel, _due_this_week(owner, today),
-                _classes(owner, today.weekday()), _study_today(owner, today), tasks,
+                _classes(owner), _study_today(owner, today), tasks, plans,
                 scale, bands, days, started)
+
+
+STUDY_HUB_TOPICS = 12
+STUDY_HUB_MATERIALS = 4
+
+
+def study_hub(identity, today):
+    """The Study centre (UniCommand 2.0) in ONE verified transaction: today's AI use and recent results,
+    saved results per tool, the mistake bank size, study files, the study streak days, the study plans
+    that are still ahead and the next seven days of unticked topics. Reads only."""
+    with student_transaction(identity):
+        owner = identity.student_id
+        panel = _ai_panel(owner)
+        _, studied = _started(owner, with_activity=True)
+        per_tool = dict(_records(StudyAiResult, owner).order_by().values_list('tool').annotate(n=Count('id')))
+        mistakes = _records(QuizMistake, owner).count()
+        materials = list(_records(StudyMaterial, owner).select_related('course')
+                         .order_by('-created_at', 'id')[:STUDY_HUB_MATERIALS + 1])
+        plans = list(_records(StudyPlan, owner).filter(exam_date__gte=today).select_related('course')
+                     .annotate(topic_count=Count('topics'), done_count=Count('topics', filter=Q(topics__done=True)))
+                     .order_by('exam_date', 'id')[:MAX_PLANS])
+        topics = list(_records(StudyTopic, owner).filter(done=False, planned_date__gte=today,
+                                                         planned_date__lte=today + timedelta(days=6))
+                      .select_related('plan__course').order_by('planned_date', 'position', 'id')[:STUDY_HUB_TOPICS + 1])
+        behind = _records(StudyTopic, owner).filter(done=False, planned_date__lt=today, plan__exam_date__gte=today).count()
+        return {'panel': panel, 'days': studied | panel.pop('active_days'), 'per_tool': per_tool, 'mistakes': mistakes,
+                'materials': materials[:STUDY_HUB_MATERIALS], 'more_materials': len(materials) > STUDY_HUB_MATERIALS,
+                'plans': plans, 'topics': topics[:STUDY_HUB_TOPICS], 'more_topics': len(topics) > STUDY_HUB_TOPICS,
+                'behind': behind}
 
 
 STREAK_WINDOW_DAYS = 60
@@ -251,14 +325,17 @@ def _streak_since():
     return start - timedelta(days=STREAK_WINDOW_DAYS - 1)
 
 
-def _started(owner, with_activity=False, tasks_on=None):
+def _started(owner, with_activity=False, tasks_on=None, plans_after=None):
     """For the dashboard's "Get started" checklist: whether the student has any study file and any
     timetable class. ONE query (a UNION of small reads, same transaction; nothing else is read),
     so the dashboard keeps its query budget. With with_activity, the same query also returns the
     Lagos calendar days of the last 60 on which the student saved a mistake, ticked a study topic,
     completed an assignment, uploaded a file or ticked one of their own daily tasks (for the study
     streak), as (started, days). With tasks_on (a date), it also returns the student's own tasks for
-    that day, oldest first, as (started, days, tasks): each a dict of id, title and done."""
+    that day, oldest first, as (started, days, tasks): each a dict of id, title and done. With
+    plans_after (a date, needs tasks_on), it also returns up to HOME_PLANS study plans whose exam is
+    after that date, soonest first, as (started, days, tasks, plans): each a dict of id, code, exam
+    date and topic counts (Home's Study progress), still in the same one query."""
     from django.db.models import CharField, DateField, TextField, Value
     from django.db.models.functions import Cast, JSONObject, TruncDate
     kind = lambda text: Value(text, output_field=CharField())
@@ -279,6 +356,11 @@ def _started(owner, with_activity=False, tasks_on=None):
         task = Cast(JSONObject(id=Cast('id', TextField()), title='title', done='done', at='created_at'), TextField())
         parts.append(_records(DailyTask, owner).filter(day=tasks_on).order_by()
                      .values_list(kind('task'), none, task)[:MAX_DAILY_TASKS])
+    if plans_after is not None:
+        plan = Cast(JSONObject(id=Cast('id', TextField()), code='course__normalized_code', total=Count('topics'),
+                               done=Count('topics', filter=Q(topics__done=True))), TextField())
+        parts.append(_records(StudyPlan, owner).filter(exam_date__gt=plans_after).order_by('exam_date', 'id')
+                     .values_list(kind('plan'), 'exam_date', plan)[:HOME_PLANS])
     rows = list(material.union(*parts, all=True))
     found = {row[0] for row in rows}
     started = {'materials': 'materials' in found, 'classes': 'classes' in found}
@@ -289,7 +371,12 @@ def _started(owner, with_activity=False, tasks_on=None):
         return started, days
     import json
     tasks = sorted((json.loads(row[2]) for row in rows if row[0] == 'task'), key=lambda item: (item['at'], item['id']))
-    return started, days, [{'id': item['id'], 'title': item['title'], 'done': item['done']} for item in tasks]
+    tasks = [{'id': item['id'], 'title': item['title'], 'done': item['done']} for item in tasks]
+    if plans_after is None:
+        return started, days, tasks
+    plans = sorted(({**json.loads(row[2]), 'exam_date': row[1]} for row in rows if row[0] == 'plan'),
+                   key=lambda item: (item['exam_date'], item['id']))
+    return started, days, tasks, plans
 
 
 def _ai_panel(owner):

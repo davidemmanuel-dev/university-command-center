@@ -8,7 +8,7 @@ Upgrades here are a compare-and-swap on the exact hash that was verified.
 from django.contrib.auth.hashers import check_password, get_hasher, identify_hasher, make_password
 from django.contrib.auth.backends import BaseBackend
 from .models import Student
-from .boundary import require_auth_role
+from .boundary import ensure_auth_role
 
 
 def upgrade_password_hash(student, raw_password):
@@ -34,7 +34,7 @@ def upgrade_password_hash(student, raw_password):
 
 class StudentBackend(BaseBackend):
     def authenticate(self, request, username=None, password=None, **kwargs):
-        require_auth_role()
+        ensure_auth_role()
         if (not isinstance(username, str) or not isinstance(password, str)
                 or len(username) > 150 or len(password) > 128):
             return None
@@ -52,7 +52,7 @@ class StudentBackend(BaseBackend):
         return None
 
     def get_user(self, user_id):
-        require_auth_role()
+        ensure_auth_role()
         from django.core.exceptions import ValidationError
         try:
             return Student.objects.using("auth").get(pk=user_id, is_active=True,

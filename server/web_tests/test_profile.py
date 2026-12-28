@@ -37,9 +37,9 @@ class ProfilePageTests(WebsiteCase):
 
     def test_dashboard_greets_by_display_name_or_username(self):
         self.seed()
-        self.assertContains(self.client_a.get(reverse('student_web:dashboard')), 'Welcome back, alpha.')
+        self.assertContains(self.client_a.get(reverse('student_web:dashboard')), ', alpha</h1>')
         self.save()
-        self.assertContains(self.client_a.get(reverse('student_web:dashboard')), 'Welcome back, Ada.')
+        self.assertContains(self.client_a.get(reverse('student_web:dashboard')), ', Ada</h1>')
 
     def test_updates_are_versioned_and_all_fields_are_optional(self):
         self.seed()
@@ -77,7 +77,7 @@ class ProfilePageTests(WebsiteCase):
         self.save()
         self.client_a.get(reverse('student_web:dashboard'))
         with CaptureQueriesContext(connections['runtime']) as queries:
-            self.assertContains(self.client_a.get(reverse('student_web:dashboard')), 'Welcome back, Ada.')
+            self.assertContains(self.client_a.get(reverse('student_web:dashboard')), ', Ada</h1>')
         verifications = [q for q in queries.captured_queries if 'ucc_security.current_student()' in q['sql']
                          and q['sql'].lstrip().upper().startswith('SELECT UCC_SECURITY')]
         self.assertEqual(len(verifications), 1)

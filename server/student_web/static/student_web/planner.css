@@ -1,0 +1,74 @@
+/* UniCommand 2.0 Planner (docs/design/unicommand-2.0, phase 4): the planner tabs, the month calendar and
+   assignment priority. Shared colour tokens only, so dark mode comes from theme-dark.css; course colours come
+   from courses.css. Phones show the month as a list of the days that have something on them. */
+.planner-tabs{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 16px;border-bottom:1px solid var(--color-border-subtle)}
+.main-content .planner-tabs a:not(.button){display:inline-flex;align-items:center;min-height:40px;margin:0 0 -1px;padding:8px 12px;border:0;border-bottom:2px solid transparent;border-radius:8px 8px 0 0;background:none;box-shadow:none;transform:none;color:var(--color-text-muted);font-weight:600;font-size:.875rem;white-space:nowrap}
+.main-content .planner-tabs a:not(.button):hover{color:var(--color-text);background:none;transform:none;box-shadow:none}
+.main-content .planner-tabs a[aria-current="true"]{color:var(--color-text);border-bottom-color:var(--color-primary)}
+
+/* Priority: High is amber ("soon / priority" in the design), Low stays neutral. */
+.badge.priority-high{background:var(--color-warning-bg);color:var(--color-warning-text);border-color:var(--color-warning-text)}
+td .course-dot,th .course-dot{margin-right:6px}
+/* Assignment form: the three priorities are pills. */
+#id_priority{display:flex;flex-wrap:wrap;gap:8px}
+#id_priority>div{margin:0}
+#id_priority label{display:inline-flex;align-items:center;gap:8px;min-height:40px;margin:0;padding:6px 14px 6px 10px;border:1px solid var(--color-border-subtle);border-radius:999px;font-weight:600;cursor:pointer;background:var(--color-surface)}
+#id_priority label:has(input:checked){border-color:var(--color-primary);box-shadow:0 0 0 1px var(--color-primary)}
+.form-field #id_priority input[type=radio]{width:18px;height:18px;min-height:0;margin:0;padding:0;accent-color:var(--color-primary)}
+
+/* Course colour on the timetable: the card's left edge says which course. */
+[data-course="1"]{--course:var(--course-1)}[data-course="2"]{--course:var(--course-2)}[data-course="3"]{--course:var(--course-3)}[data-course="4"]{--course:var(--course-4)}
+[data-course="5"]{--course:var(--course-5)}[data-course="6"]{--course:var(--course-6)}[data-course="7"]{--course:var(--course-7)}[data-course="8"]{--course:var(--course-8)}
+.tl-entry[data-course]:not(.is-clash) .tl-card,.timetable-class[data-course]:not(.has-clash){border-left-color:var(--course)}
+
+/* Month view. */
+.month{background:var(--color-surface);border:1px solid var(--color-border-subtle);border-radius:14px;box-shadow:0 1px 2px var(--color-shadow);padding:16px 18px 18px;margin:0 0 16px;min-width:0}
+.month-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin:0 0 10px}
+.month-head h2{margin:0;font-size:1.25rem}
+.month-nav{display:flex;flex-wrap:wrap;gap:8px}
+.month-summary{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 14px;padding:0;list-style:none;font-size:.85rem;color:var(--color-text-muted)}
+.month-summary strong{color:var(--color-text);font-variant-numeric:tabular-nums}
+.month-summary .is-late strong{color:var(--color-error-text)}
+.month-summary .is-high strong{color:var(--color-warning-text)}
+.month-weekdays,.month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.month-weekdays span{padding:0 8px 6px;font-size:.72rem;font-weight:600;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:.04em}
+.month-grid{margin:0;padding:0;list-style:none;border-top:1px solid var(--color-border-subtle);border-left:1px solid var(--color-border-subtle)}
+.month-day{min-height:108px;min-width:0;padding:6px 6px 8px;border-right:1px solid var(--color-border-subtle);border-bottom:1px solid var(--color-border-subtle)}
+.month-day.is-outside{background:var(--color-surface-raised)}
+.month-day.is-outside .month-date{color:var(--color-text-muted)}
+.month-date{display:flex;align-items:center;gap:6px;margin:0 0 4px;font-size:.8rem;font-weight:650;font-variant-numeric:tabular-nums}
+.month-date-long{display:none}
+.month-day.is-today .month-date>time>span:first-child{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:999px;background:var(--color-primary);color:var(--color-on-primary)}
+.month-date .badge{font-size:.65rem;padding:1px 6px}
+.month-day:not(.is-today) .month-date .badge{display:none}
+.month-day.is-today .month-date .badge{display:none}
+.month-items{display:grid;gap:3px;margin:0;padding:0;list-style:none}
+.month-item{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;padding:3px 6px;border-radius:6px;border-left:3px solid var(--course);background:var(--color-surface-raised);font-size:.72rem;line-height:1.3;min-width:0}
+.month-item .course-dot{display:none}
+.month-code{font-weight:700}
+.month-title{min-width:0;overflow-wrap:anywhere}
+.month-item.is-topic,.month-item.is-done.month-item{background:none;border-left-style:dashed}
+.month-item.is-done .month-title{text-decoration:line-through;color:var(--color-text-muted)}
+.month-item.is-late{background:var(--color-error-bg);color:var(--color-error-text)}
+.month-item.is-today{background:var(--color-warning-bg);color:var(--color-warning-text)}
+.month-flag{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+.month-flag.is-high{color:var(--color-warning-text)}
+.month-key{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 0 0;padding:0;list-style:none;font-size:.75rem;color:var(--color-text-muted)}
+.month-key li{display:flex;align-items:center;gap:6px}
+.month-key span{width:14px;height:10px;border-radius:3px;border-left:3px solid var(--color-primary);background:var(--color-surface-raised)}
+.month-key .month-key-topic{background:none;border:1px dashed var(--color-border-control);border-left:3px dashed var(--color-primary)}
+.month-key .month-key-done{background:none;border-left:3px dashed var(--color-border-control)}
+
+/* Phones and narrow windows: a list of the days that have something on them, never sideways scrolling. */
+@media (max-width:760px){
+  .month{padding:14px}
+  .month-weekdays{display:none}
+  .month-grid{display:block;border:0}
+  .month-day{min-height:0;padding:10px 0;border-right:0}
+  .month-day.is-empty,.month-day.is-outside{display:none}
+  .month-date-long{display:inline}
+  .month-grid .month-day .month-date>time>span:first-child{display:none}
+  .month-day.is-today .month-date .badge{display:inline-flex}
+  .month-item{font-size:.85rem;padding:6px 10px}
+}
+@media print{.planner-tabs,.month-nav{display:none}}

@@ -42,10 +42,18 @@ def context_for(path, profile, grades=None):
 
 
 def overview_html(profile=None, grades=None):
-    from student_web.views import standing_context
+    from student_web.views import statement_context
     context = context_for('/performance/', profile, grades)
-    context.update(standing_context(context))
+    context.update(statement_context(context))
     return render_to_string('student_web/overview.html', context)
+
+
+def calculator_html(grades=None):
+    """Results hub: the CGPA calculator tab (step-by-step working and the grade scale)."""
+    from student_web.views import standing_context
+    context = context_for('/performance/calculator/', None, grades)
+    context.update(standing_context(context))
+    return render_to_string('student_web/results_calculator.html', context)
 
 
 def planner_html():

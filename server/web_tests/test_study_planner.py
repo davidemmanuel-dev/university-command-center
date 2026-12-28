@@ -93,13 +93,13 @@ class StudyPlannerTests(WebsiteCase):
         self.make()
         with patch('student_web.views.timezone.localdate', return_value=TODAY + timedelta(days=1)):
             page = self.client_a.get(reverse('student_web:dashboard'))
-        study = page.content.decode().split('id="study-title"')[1].split('</section>')[0]
-        self.assertIn('OSI model', study)
-        self.assertIn('ONE · overdue', study)
+        study = page.content.decode().split('id="home-today-h"')[1].split('</article>')[0]
+        self.assertIn('Study: OSI model', study)
+        self.assertIn('ONE study plan</span></div><span class="home-pill is-soon">Catch up', study)
         self.assertIn('TCP', study)
         self.assertNotIn('UDP', study)
         other = self.client_b.get(reverse('student_web:dashboard'))
-        self.assertContains(other, 'Nothing to study today.')
+        self.assertContains(other, 'No classes or study topics today.')
         self.assertNotContains(other, 'OSI model')
 
     def test_list_menu_delete_and_export(self):

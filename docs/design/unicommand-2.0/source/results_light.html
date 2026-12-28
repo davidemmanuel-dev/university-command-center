@@ -1,0 +1,84 @@
+<!doctype html><html><head><meta charset="utf-8"><style>:root{--bg:#F5F7F6;--surface:#FFFFFF;--raised:#F0F3F1;--ink:#101C18;--ink2:#3E4C47;--muted:#66756F;--line:#E2E8E5;--line2:#CCD6D1;
+--brand:#0B4D3B;--brand-ink:#FFFFFF;--accent:#047857;--accent-soft:#E2F3EB;--progress:#10B981;--focus:#047857;
+--danger:#B42318;--danger-soft:#FDECEA;--warn:#9A5B00;--warn-soft:#FDF1DC;--info:#1D4ED8;--info-soft:#E7EEFD;
+--c1:#2563EB;--c2:#7C3AED;--c3:#0E9F8E;--c4:#D97706;--c5:#DB2777;--c6:#4D7C0F;--c7:#0E7490;--c8:#B45309;--shadow:0 1px 2px rgba(16,28,24,.05),0 1px 1px rgba(16,28,24,.03)}*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+.logo{width:28px;height:28px;display:block}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.ch{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+.ch h2{font-size:14.5px;font-weight:650;letter-spacing:-.005em}.ch .m{font-size:12.5px;color:var(--muted)}.ch a{font-size:12.5px;color:var(--accent);font-weight:600}
+.lbl{font-size:12px;color:var(--muted);font-weight:500}
+.btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;border-radius:8px;font-weight:600;font-size:13px;border:1px solid transparent;white-space:nowrap}
+.btn.p{background:var(--brand);color:var(--brand-ink)}.btn.s{background:var(--surface);color:var(--ink);border-color:var(--line2)}.btn.g{color:var(--ink2)}
+.kbd{font-size:11px;color:var(--muted);border:1px solid var(--line2);border-radius:5px;padding:0 5px}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.t-red{background:var(--danger-soft);color:var(--danger)}.t-warn{background:var(--warn-soft);color:var(--warn)}.t-ok{background:var(--accent-soft);color:var(--accent)}.t-info{background:var(--info-soft);color:var(--info)}.t-n{background:var(--raised);color:var(--muted)}
+.cdot{display:inline-block;width:8px;height:8px;border-radius:3px;background:var(--c);flex:none}
+.sample{position:fixed;right:14px;top:12px;font-size:11px;font-weight:600;color:var(--warn);background:var(--warn-soft);border-radius:999px;padding:3px 10px}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+.side{background:var(--surface);border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:6px;position:relative}
+.brand{display:flex;gap:9px;align-items:center;padding:4px 8px 10px}.brand b{font-size:15.5px;font-weight:750}
+.search{display:flex;justify-content:space-between;align-items:center;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--raised);padding:0 10px;color:var(--muted);font:inherit;font-size:12.5px;margin-bottom:8px}
+.side nav{display:grid;gap:1px}.side nav a{display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:8px;color:var(--ink2);font-weight:550;font-size:13.5px}
+.side nav a.on{background:var(--accent-soft);color:var(--ink);font-weight:650}
+.ni{width:16px;height:16px;border-radius:5px;border:1.7px solid currentColor;opacity:.7}.side nav a.on .ni{opacity:1;border-color:var(--accent)}
+.grp{font-size:11.5px;color:var(--muted);font-weight:600;padding:14px 10px 4px}
+.courses a{height:30px!important;font-size:13px!important}
+.foot{margin-top:auto;display:grid;gap:8px}.pro{display:flex;justify-content:space-between;align-items:center;padding:9px 10px;border-radius:8px;border:1px dashed var(--line2);font-weight:600;font-size:13px}
+.me{display:flex;gap:10px;align-items:center;padding:8px 6px;border-top:1px solid var(--line)}
+.av{width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700;font-size:12.5px}
+.me b{display:block;font-size:13px}.me small{font-size:11.5px;color:var(--muted)}.gear{margin-left:auto;color:var(--muted)}
+main{padding:22px 30px 34px;display:grid;gap:16px;align-content:start;max-width:1260px}
+.pagehead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
+.pagehead h1{font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.2}.pagehead p{color:var(--muted);font-size:13.5px;margin-top:2px}
+.pagehead .acts{display:flex;gap:8px}
+
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line)}.tabs a{padding:9px 12px;font-weight:600;font-size:13.5px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}.tabs a.on{color:var(--ink);border-bottom-color:var(--accent)}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+.slip{overflow:hidden}.sh{display:flex;justify-content:space-between;align-items:flex-start;padding:18px 20px;border-bottom:2px solid var(--ink)}
+.sh h2{font-family:"Bitstream Charter",Georgia,serif;font-size:21px;font-weight:700}.sh p{font-size:12.5px;color:var(--muted)}
+.semsel{display:flex;gap:6px;padding:12px 20px;border-bottom:1px solid var(--line)}.semsel a{font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:999px;border:1px solid var(--line2);color:var(--ink2)}.semsel a.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:13px}th{font-size:11.5px;color:var(--muted);font-weight:600;text-align:left;padding:9px 20px;border-bottom:1px solid var(--line)}td{padding:9px 20px;border-bottom:1px solid var(--line)}
+.r{text-align:right}.c{text-align:center}
+.gr{display:inline-grid;place-items:center;width:26px;height:22px;border-radius:6px;font-weight:700;font-size:12px}.gA{background:var(--accent-soft);color:var(--accent)}.gB{background:var(--info-soft);color:var(--info)}
+tfoot td{font-weight:700;border-bottom:0;background:var(--raised)}
+.tot{display:grid;grid-template-columns:repeat(3,1fr) auto;gap:16px;align-items:center;padding:16px 20px}
+.tot div small{display:block;font-size:11.5px;color:var(--muted)}.tot div b{font-size:26px;font-weight:750;letter-spacing:-.02em}
+.stamp{transform:rotate(-7deg);border:2.5px solid var(--info);outline:1px solid var(--info);outline-offset:3px;color:var(--info);padding:6px 12px 5px;text-align:center;border-radius:4px}.stamp b{display:block;font-size:15px;font-weight:800;letter-spacing:.06em}.stamp i{font-style:normal;font-size:9px;font-weight:700;letter-spacing:.14em}
+.side2{display:grid;gap:16px}
+.hist{padding:14px 18px}
+.wi{padding:14px 18px;display:grid;gap:10px}.wi .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13px}
+.seg{display:flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden}.seg span{width:28px;text-align:center;font-weight:650;font-size:12px;padding:4px 0;color:var(--muted)}.seg span.on{background:var(--accent);color:var(--surface)}
+.res{padding:12px 14px;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-size:13px}.res b{font-size:20px}
+.scale{padding:12px 18px;font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+</style></head><body><div class="app"><aside class="side"><div class="brand"><svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <rect width="32" height="32" rx="8" fill="#059669"/>
+  <rect x="1.5" y="1.5" width="29" height="29" rx="6.5" fill="#064E3B"/>
+  <path d="M16 5.75 25.75 9.5 16 13.25 6.25 9.5z" fill="#34D399"/>
+  <path d="M25 9.75v4.5" fill="none" stroke="#34D399" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M6.75 16.75v4a3 3 0 0 0 6 0v-4M21.1 17.85a3.3 3.3 0 1 0 0 4.65" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M23.75 24.6h2.75" fill="none" stroke="#34D399" stroke-width="2.4" stroke-linecap="round"/>
+</svg>
+<b>UniCommand</b></div>
+<button class="search"><span>Search notes, courses…</span><span class="kbd">Ctrl K</span></button>
+<nav><a class=""><span class="ni"></span>Home</a><a class="on"><span class="ni"></span>Results</a><a class=""><span class="ni"></span>Courses</a><a class=""><span class="ni"></span>Planner</a><a class=""><span class="ni"></span>Study</a></nav>
+<p class="grp">Courses this semester</p>
+<nav class="courses"><a><span class="cdot" style="--c:var(--c1)"></span>CSC 201</a><a><span class="cdot" style="--c:var(--c2)"></span>MTH 202</a><a><span class="cdot" style="--c:var(--c3)"></span>CSC 205</a><a><span class="cdot" style="--c:var(--c4)"></span>GST 211</a><a><span class="cdot" style="--c:var(--c5)"></span>STA 201</a></nav>
+<div class="foot"><a class="pro">UniCommand Pro <span class="tag t-ok">Soon</span></a><div class="me"><span class="av">T</span><div><b>Tolu A.</b><small>200 Level · CSC</small></div><span class="gear">⚙</span></div></div></aside>
+<main><div class="pagehead"><div><h1>Results</h1><p>Your saved grades only. Predictions are kept separate and never change your record.</p></div>
+<div class="acts"><a class="btn s">Grading scale: 5‑point ▾</a><a class="btn p">↓ Download statement</a></div></div>
+<nav class="tabs"><a class="on">Statement of result</a><a>CGPA calculator</a><a>What-if simulator</a><a>Target planner</a><a>History</a></nav>
+<div class="grid"><section class="card slip"><div class="sh"><div><h2>Statement of result</h2><p>Tolu A. · Computer Science · 200 Level</p></div><div class="stamp"><b>FIRST CLASS</b><i>ON CURRENT RESULTS</i></div></div>
+<div class="semsel"><a>100 L · 1st</a><a>100 L · 2nd</a><a class="on">200 L · 1st</a><a>200 L · 2nd (in progress)</a></div>
+<table><thead><tr><th>Code</th><th>Course title</th><th class="r">Units</th><th class="c">Grade</th><th class="r">Points</th><th class="r">Unit × points</th></tr></thead><tbody><tr><td><span class="cdot" style="--c:var(--c1)"></span> <b>CSC 201</b></td><td>Data Structures</td><td class="r">3</td><td class="c"><span class="gr gA">A</span></td><td class="r">5</td><td class="r">15</td></tr><tr><td><span class="cdot" style="--c:var(--c2)"></span> <b>MTH 201</b></td><td>Calculus II</td><td class="r">3</td><td class="c"><span class="gr gA">A</span></td><td class="r">5</td><td class="r">15</td></tr><tr><td><span class="cdot" style="--c:var(--c3)"></span> <b>CSC 203</b></td><td>Discrete Structures</td><td class="r">3</td><td class="c"><span class="gr gB">B</span></td><td class="r">4</td><td class="r">12</td></tr><tr><td><span class="cdot" style="--c:var(--c5)"></span> <b>STA 201</b></td><td>Probability</td><td class="r">3</td><td class="c"><span class="gr gA">A</span></td><td class="r">5</td><td class="r">15</td></tr><tr><td><span class="cdot" style="--c:var(--c4)"></span> <b>GST 201</b></td><td>Nigerian Peoples & Culture</td><td class="r">2</td><td class="c"><span class="gr gA">A</span></td><td class="r">5</td><td class="r">10</td></tr><tr><td><span class="cdot" style="--c:var(--c6)"></span> <b>CSC 207</b></td><td>Computer Architecture</td><td class="r">3</td><td class="c"><span class="gr gA">A</span></td><td class="r">5</td><td class="r">15</td></tr><tr><td><span class="cdot" style="--c:var(--c7)"></span> <b>PHY 201</b></td><td>Electricity</td><td class="r">2</td><td class="c"><span class="gr gB">B</span></td><td class="r">4</td><td class="r">8</td></tr></tbody>
+<tfoot><tr><td colspan="2">Semester total</td><td class="r">19</td><td></td><td></td><td class="r">90</td></tr></tfoot></table>
+<div class="tot"><div><small>Semester GPA</small><b>4.74</b></div><div><small>CGPA (3 semesters)</small><b style="color:var(--accent)">4.67</b></div><div><small>Total units</small><b>57</b></div><a class="btn s">+ Add course</a></div></section>
+<div class="side2"><section class="card"><div class="ch"><h2>GPA history</h2><span class="m">First Class line 4.50</span></div><div class="hist"><svg viewBox="0 0 330 110" width="330" height="110" aria-hidden="true"><line x1="0" x2="330" y1="55.0" y2="55.0" stroke="var(--line2)" stroke-dasharray="3 4"/>
+<path d="M6.0 48.9 L165.0 34.6 L324.0 30.5" fill="none" stroke="var(--progress)" stroke-width="2.5" stroke-linejoin="round"/><circle cx="6.0" cy="48.9" r="3.5" fill="var(--surface)" stroke="var(--progress)" stroke-width="2"/><circle cx="165.0" cy="34.6" r="3.5" fill="var(--surface)" stroke="var(--progress)" stroke-width="2"/><circle cx="324.0" cy="30.5" r="3.5" fill="var(--surface)" stroke="var(--progress)" stroke-width="2"/></svg><div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:4px"><span>100 L 1st · 4.56</span><span>100 L 2nd · 4.70</span><span>200 L 1st · 4.74</span></div></div></section>
+<section class="card"><div class="ch"><h2>What if… (this semester)</h2><a>Full simulator →</a></div><div class="wi">
+<div class="row"><span><span class="cdot" style="--c:var(--c1)"></span> CSC 202 · 3 u</span><span class="seg"><span class="on">A</span><span>B</span><span>C</span><span>D</span></span></div>
+<div class="row"><span><span class="cdot" style="--c:var(--c2)"></span> MTH 202 · 3 u</span><span class="seg"><span>A</span><span class="on">B</span><span>C</span><span>D</span></span></div>
+<div class="row"><span><span class="cdot" style="--c:var(--c3)"></span> CSC 205 · 3 u</span><span class="seg"><span>A</span><span class="on">B</span><span>C</span><span>D</span></span></div>
+<div class="res">New CGPA would be <b>4.62</b>, still First Class. <br><small>Nothing is saved.</small></div></div></section>
+<p class="card scale"><span>5‑point scale · A 5, B 4, C 3, D 2, E 1, F 0 · class bands set by you</span><a class="btn g">Edit</a></p></div></div>
+</main></div><span class="sample">Sample data</span></body></html>

@@ -198,10 +198,12 @@ lone surrogates. Text is capped at **60,000 characters**.
   - At most **two PDF extractions** run at once per website process. A third gets
     "Busy, try again in a moment" immediately. TXT files need no slot.
 
-`pypdf` 6.21.4 is pinned with hashes in `requirements-django-lock.txt`, generated
+`pypdf` 7.3.1 is pinned with hashes in `requirements-django-lock.txt`, generated
 with the same `pip-compile` command, and `pip-audit` reports no known
 vulnerabilities. Only `pypdf` was added; it has no other dependencies on
-Python 3.12. The newer 7.x releases were less than two weeks old when pinned.
+Python 3.12. Updated from 6.21.4 in December 2026 for CVE-2026-150312 (fixed in 7.2.0);
+7.3.1 was the newest release at least two weeks old, and it keeps every limit in
+`PYPDF_LIMITS`.
 
 ## Stage 3a: provider client
 

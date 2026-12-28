@@ -578,3 +578,17 @@ runtime role and Supabase's Data API get nothing. Sessions, trusted devices (bou
 and the password are not touched. A notice is emailed to the account's address. Account deletion
 removes the holds (academics.0036). The holds are security records, not study records, so backups
 leave them out. The privacy notice describes them.
+
+## Role checks once per page (speed, December 2026)
+
+`DatabaseRoleBoundaryMiddleware` runs the full `require_runtime_role` and `require_auth_role`
+checks at the start of every request, as before. The later checks in the same request (session
+and account reads in `accounts.principals` and `accounts.backends`, and the start of every
+`student_transaction`) now call `ensure_auth_role` / `ensure_runtime_role`. Those skip the query
+only when that exact live database connection has already passed the full check; a closed,
+reopened or new connection is always checked in full again, a failing check is never remembered,
+and every direct call of `require_*` still runs in full. Settings keep `CONN_MAX_AGE = 0`, so a
+connection lasts one request, and grants an operator changes during a request apply from the
+next request. A page now runs this heavy catalog query twice (once per login) instead of 10–13
+times (about a quarter fewer queries per page). The live-session and password-bound sign-in
+checks are unchanged and still run on every read. Tests: `web_tests.test_role_check_once`.

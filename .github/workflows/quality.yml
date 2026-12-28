@@ -53,7 +53,8 @@ jobs:
 
   database-tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # The suites take 11-14 minutes (December 2026); 15 cut off slower runners mid-test.
+    timeout-minutes: 25
     # Disposable runner-local service, no committed password or reusable secret.
     services:
       postgres:
@@ -228,6 +229,14 @@ jobs:
         with:
           python-version: '3.12'
       - run: docker compose version
+      # Some GitHub-hosted runners already listen on port 80 or 443, so the test's Caddy container
+      # cannot start ("address already in use"; about 1 run in 4 in December 2026). The runner is
+      # thrown away after the job, so free both ports first; the list shows what held them.
+      - name: Free ports 80 and 443 on the disposable runner
+        run: |
+          sudo ss -ltnup '( sport = :80 or sport = :443 )' || true
+          sudo fuser -k -n tcp 80 443 || true
+          sudo fuser -k -n udp 443 || true
       - run: python tools/test_server_package.py -v
 
   supabase-sql:

@@ -174,6 +174,18 @@ def require_runtime_role(connection):
         forced, present, original = cursor.fetchone()
         if original != 12 or forced != present:
             raise ImproperlyConfigured("All academic tables must have forced RLS enabled.")
+    connection.ucc_verified_runtime = connection.connection  # this live connection passed the check
+
+
+def ensure_runtime_role(connection):
+    """require_runtime_role, unless this very database connection has already passed it."""
+    # Speed (owner's choice, December 2026): every page already runs this full check first (the
+    # DatabaseRoleBoundaryMiddleware). Later checks in the same page, on this very same database
+    # connection, may skip it; a new or reopened connection is always checked in full again, and so is
+    # every direct call of this function. Grants an operator changes mid-page are caught on the next page.
+    raw = connection.connection
+    if raw is None or getattr(connection, 'ucc_verified_runtime', None) is not raw:
+        require_runtime_role(connection)
 
 
 _current = ContextVar("ucc_student_transaction", default=None)
@@ -199,7 +211,7 @@ def student_transaction(identity):
     token = _current.set((owner, connection))
     try:
         with transaction.atomic(using=alias):
-            require_runtime_role(connection)
+            ensure_runtime_role(connection)
             with connection.cursor() as cursor:
                 cursor.execute("SELECT pg_current_xact_id()::text, pg_backend_pid()::text")
                 xid, pid = cursor.fetchone()

@@ -137,3 +137,16 @@ def require_auth_role():
                                   public_api=public_api_violation_sql()))
         if cursor.fetchone() != (False,):
             raise ImproperlyConfigured('Authentication requires a separate restricted database role.')
+    connection.ucc_verified_auth = connection.connection  # this live connection passed the check
+
+
+def ensure_auth_role():
+    """require_auth_role, unless this very database connection has already passed it."""
+    # Speed (owner's choice, December 2026): every page already runs this full check first (the
+    # DatabaseRoleBoundaryMiddleware). Later checks in the same page, on this very same database
+    # connection, may skip it; a new or reopened connection is always checked in full again, and so is
+    # every direct call of this function. Grants an operator changes mid-page are caught on the next page.
+    connection = connections['auth']
+    raw = connection.connection
+    if raw is None or getattr(connection, 'ucc_verified_auth', None) is not raw:
+        require_auth_role()

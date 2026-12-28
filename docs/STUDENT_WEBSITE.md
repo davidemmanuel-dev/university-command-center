@@ -1057,3 +1057,159 @@ named in the privacy notice. Nothing is sold yet: payments need a separate revie
 The owner counts the waitlist in the Supabase SQL editor (`SELECT count(*) FROM academics_prowaitlist;`)
 and, when Pro opens, exports the email addresses by joining it to `accounts_student` there, never through
 the website.
+
+## Home (UniCommand 2.0, step 3)
+
+The dashboard now opens with **Home**, built to the owner-approved design in
+`docs/design/unicommand-2.0/` (phase 1). It answers one question, "what do I do now?":
+
+- **Your next step**: the most pressing real thing, in this order: create a semester, add a course,
+  clear overdue work, finish work due today, the class on now or next, today's study topic, work due
+  tomorrow, the next deadline. Up to two more follow as "Then ..." links. Work due today or tomorrow
+  has a **Mark as done** button: a normal form (no JavaScript) posting to the existing assignment
+  status page with `back=home`, the only extra value that form accepts, so the student returns to Home.
+- **Academic standing**: the actual CGPA on the student's own scale as a gauge, their class band, and
+  the gap to the next band up (rounded up, as on "Where you stand"), or the line to keep in the top band.
+  No CGPA is shown until a course has a grade; ungraded courses never count as F.
+- **Today** (classes marked Done, Now or Next, plus today's study topics), **Upcoming assignments**
+  (the same five pending items as before), **Study progress** (days studied in the last seven and
+  today's own tasks), **Next 7 days** (course codes with work due each day; titles stay in the
+  five-item list) and **Study centre** links with today's AI use.
+
+Everything comes from records the dashboard already reads (`student_web.data.home_view`): no new query,
+nothing stored, no hypothetical grade. Styles are in `home.css` (shared colour tokens only; the dark
+next-step card is charcoal with a green label, in `theme-dark.css`). The older dashboard blocks stay
+below under "More detail" for now, because their tests are part of the preserved history; XP and level
+text are smaller and quieter. Removing the duplicates is a later step that needs the owner's approval
+to update those tests. Tests: `web_tests.test_home`.
+
+### Home matches the mockup (UniCommand 2.0, step 3b)
+
+With the owner's standing approval to finish UniCommand 2.0 (16 December 2026):
+
+- **Page heading**: the greeting replaces the old "Welcome back" banner, with a context line (today's date,
+  today's class count and the soonest exam from a study plan, e.g. "CSC205 exam in 14 days") and the
+  **+ Course** / **+ Assignment** buttons. With no semester or course, the one valid action is shown, as before.
+  The topbar keeps only the section label on Home, so the greeting is not said twice.
+- **Study progress**: for study plans whose exam is still ahead (up to four, soonest first), the topics
+  ticked in each plan and all of them together ("Exam revision"). Without a plan it still shows days
+  studied in the last seven and today's own tasks.
+- Very long assignment titles in Home's list stop after three lines (the whole title stays in the link).
+- **Next 7 days** also lists each day's classes from the weekly timetable (up to three, then "+N more");
+  today's finished classes are dimmed. On phones only today and days with classes or work are shown.
+  The deadline pop-up counts (`ucc-due-soon`) and the pop-ups note moved here.
+- "Then" links name the class and its time ("CSC201 lecture at 15:00") instead of "Next: ...".
+- **Removed repeats** (UI only; no data changes): the overdue banner (the next step says it), the
+  "Actual CGPA" and "Upcoming deadlines" panels, "Today's classes", "Today's study", "Due this week" and the
+  command centre's "Due this week" list. The **Share my CGPA** button moved to the standing card, which
+  keeps the `actual-cgpa-value` id. The command centre (what-if scale, mission, rank, GPA trend, study
+  activity), Get started, study streak, AI results, selected semester and semester performance stay.
+- Reads: the dashboard now reads the whole weekly timetable instead of only today's classes (same one
+  query; today's classes are picked from it), and the study-plan counts come as one more part of the
+  existing checklist UNION, so the dashboard's query budget is unchanged.
+- Home's cards wrap by text size (rem), so at 200% text every card is one full-width column.
+- Tests that checked the removed panels now check the same facts on the Home cards (same values,
+  owner isolation, ordering and accessibility checks); `tools/test_dashboard_browser.py` now renders
+  Home with the real `home_view` and inlines `home.css`.
+
+## Results hub (UniCommand 2.0, phase 2)
+
+Results is one area with five tabs, built to the owner-approved design in `docs/design/unicommand-2.0/`.
+The tabs are plain links (they work without JavaScript) shared by every Results page
+(`components/results_header.html`), with **Grading scale** and **Download statement** beside the heading.
+
+| Tab | Address | What it shows |
+|---|---|---|
+| Statement of result | `/performance/` | One semester's saved grades as a statement: code, title, units, grade, points, unit × points, the semester total, semester GPA, CGPA and total units. Pills choose the semester (`?semester=<id>`; another student's or an unknown id answers 400). The default is the last semester, in the student's own Semesters order, with a saved grade. A stamp names the class band of the current CGPA. Beside it: GPA history (a small line, with the First Class line dashed), a "What if…" card, the grade scale, and below, "Where you stand". |
+| CGPA calculator | `/performance/calculator/` | The four totals, the step-by-step working for every semester and the grade scale (moved from the old overview, unchanged). |
+| What-if simulator | `/predictor/` | The GPA Predictor, unchanged, plus one new line after a calculation: **New CGPA would be X**, using the saved grades plus the grades picked for courses that are not graded yet, and whether that is still the same class. Picks for already-graded courses still change only the "selected courses" result. |
+| Target planner | `/planner/` | The Target CGPA Planner, unchanged. |
+| History | `/performance/history/` | The semester GPA bar chart and table (moved from the old overview, unchanged). |
+
+Rules kept:
+
+- The Statement, calculator and history read saved grades only, through the same `course_breakdown` and
+  `academic_summary` helpers as before (first valid record per code, ungraded never counted). The Statement
+  never works out a hypothetical grade: its "What if…" card is a form that **posts to the What-if simulator**,
+  which shows the result and saves nothing.
+- The "What if…" card lists up to five ungraded courses of the semester shown, or, if it has none, of the
+  last semester that still has one; the full simulator lists them all.
+- The statement table is a `.stack` table, so phones show one card per course with no sideways scrolling.
+- `results.css` uses only the shared colour tokens, so dark mode comes from `theme-dark.css`. Links keep the
+  site's 40px pill look; the tabs are 40px tall.
+- Test changes approved with this layout: `test_standing` and `test_grading_scale` read the chart from
+  History and the working from the CGPA calculator (the same assertions); the browser fixtures build the
+  Statement with `statement_context`, and the phone check for the working and scale tables uses the
+  calculator page. New: `web_tests/test_results_hub.py`.
+
+## Course colours and the course page (UniCommand 2.0, phase 3)
+
+Owner-approved design in `docs/design/unicommand-2.0/` (phase 3). Three new, optional fields
+(`academics.0039_course_page`; Supabase files `0032_schema.sql` and `0033_security.sql`):
+
+| Field | Meaning | Runtime may update |
+|---|---|---|
+| `academics_course.colour` | 1–8 (blue, violet, teal, amber, pink, olive, cyan, orange), or empty for **Automatic** | yes |
+| `academics_course.notes` | the student's own notes on the course, up to 2,000 characters (database default `''`) | yes |
+| `academics_studymaterial.week` | the teaching week a file belongs to, 1–30, or empty | yes |
+
+Adding the columns changes no existing value: every existing course is Automatic with no notes, and every
+existing material has no week. `notes` keeps a database default so older website code still saves courses
+during a rollout. Automatic colours come from the course's own id (`templatetags/course_tags.colour_of`),
+so they never change and are never saved. The colours (light, and softened in `theme-dark.css`) are in
+`courses.css`; colour only says which course, never anything on its own.
+
+The **course page** (`/courses/<id>/`, owner-only, 404 for anyone else) shows the course, its progress
+(assignments done, study topics done), notes (a small form with the record version; another tab's change
+answers 409), materials grouped by week (no week last), study topics from the course's study plans (six per
+plan, then "more in the plan") and assignments (late, today, upcoming, done). "Add material" opens the upload
+form with that course chosen (`?course=<id>`, only one of the student's own courses). The courses list links
+to it ("Open") and shows the colour dot; the Statement of result shows it too.
+
+Colour, notes and week are in Download my data and named in the privacy notice (Last updated 16 December 2026).
+Tests: `web_tests/test_course_page.py`.
+
+## Planner: tabs, month view and assignment priority (UniCommand 2.0, phase 4)
+
+Owner-approved design in `docs/design/unicommand-2.0/` (phase 4). The Planner section's pages share one row
+of tabs (`components/planner_tabs.html`): **Timetable** (the Day View and Week Grid, unchanged), **Month**,
+**Assignments** and **Study plans**.
+
+The **month view** (`/timetable/month/`, `?month=YYYY-MM`, years 2000–2100; anything else answers 400) is a
+Monday-to-Sunday calendar of the month in Africa/Lagos dates. Each day lists the assignments due (late, due
+today, done, and "High" for high priority) and the study-plan topics planned for it, each with its course
+colour. It reads saved records only, through `queries.planner_month` in one signed transaction, at most 400
+assignments and 400 topics (a notice says when there are more). Weekly classes stay on the Timetable. On
+phones and narrow windows it becomes a list of the days that have something on them.
+
+One new field (`academics.0040_assignment_priority`; Supabase files `0034_schema.sql` and `0035_security.sql`):
+
+| Field | Meaning | Runtime may update |
+|---|---|---|
+| `academics_assignment.priority` | `high`, `normal` or `low` (database default `normal`, check constraint) | yes |
+
+Every existing assignment reads as Normal; nothing else changes. The assignment form has three priority pills
+(left out = Normal). The Assignments list marks High and Low and can sort "High priority first" (then the
+earliest deadline). The Timetable's cards show each course's colour. Priority is in Download my data and the
+privacy notice. Tests: `web_tests/test_planner_month.py`.
+
+## Study centre (UniCommand 2.0, phase 5)
+
+Owner-approved design in `docs/design/unicommand-2.0/` (phase 5). **Study** in the sidebar and the phone tab
+bar now opens `/study/` (owner-only), the Study section's overview. The section's pages share one row of
+tabs (`components/study_tabs.html`): **Overview**, **Materials**, **Mistake bank** and **Search notes**.
+
+The overview reads only, through `queries.study_hub` in one signed transaction, and saves nothing:
+
+- progress tiles: the study streak (the same days and rules as Home), revision done for exams still ahead
+  (topics ticked of all topics, and how many earlier topics are behind), AI study tools used today against
+  the daily limit, and the mistake bank's size;
+- **Revision this week**: unticked study-plan topics planned for today and the next six days (12 at most),
+  each linking to its plan;
+- **Exams ahead**: study plans whose exam is today or later, with their progress;
+- **Study tools**: Quiz, Flashcards and Summary with how many of each are saved, and the four newest study
+  files with their Study tools button;
+- the mistake bank (practise or open it) and the most recent saved results.
+
+No new data is stored. Practice exams are not on this page: they are planned for Pro and need their own
+reviewed task. Tests: `web_tests/test_study_centre.py`.

@@ -87,13 +87,6 @@
       </article>
     </div>
     <div class="cc-aside">
-      <article class="cc-card cc-due" aria-labelledby="cc-due-title">
-        <h3 id="cc-due-title">Due this week</h3>
-        {% if c.overdue %}<p class="cc-due-overdue"><span class="cc-pill tone-overdue">Overdue</span> <a href="{% url 'student_web:assignment-list' %}?status=overdue">{{ c.overdue }} assignment{{ c.overdue|pluralize }} past due</a></p>{% endif %}
-        {% if c.due %}<ul class="cc-due-list">{% for task in c.due %}<li><span class="cc-pill tone-{{ task.tone }}">{{ task.pill }}</span><a href="{{ task.url }}">{{ task.title }}</a><span class="cc-due-meta">{{ task.code }} · <time datetime="{{ task.date|date:'Y-m-d' }}">{{ task.date|date:'D j M' }}</time></span></li>{% endfor %}</ul>
-        {% if c.due_more %}<p class="cc-quiet">And {{ c.due_more }} more in the next 7 days.</p>{% endif %}
-        {% else %}<p class="cc-quiet">Nothing due in the next 7 days.</p>{% endif %}
-      </article>
       {% if streak %}<article class="cc-card cc-heatmap" aria-labelledby="cc-heat-title">
         <h3 id="cc-heat-title">Study activity</h3>
         <p class="cc-quiet">Last 4 weeks · {{ streak.active_month }} study day{{ streak.active_month|pluralize }}</p>

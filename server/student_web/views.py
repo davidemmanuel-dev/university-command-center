@@ -21,7 +21,8 @@ from academic_logic import (CLASS_NAMES, DEFAULT_CLASS_BANDS, GRADE_POINTS, acad
 from academics import queries, services
 from academics.ownership import OwnershipRequired
 from accounts.views import student_required
-from . import charts, data, export, forms, search, study_plan
+from . import charts, data, export, forms, results, search, study_plan
+from . import planner as month_planner
 from .upload_validation import describe_size
 from .data import present
 from .context import DISPLAY_COOKIE, display_theme
@@ -96,6 +97,7 @@ def dashboard(request, identity):
     bands, custom = _bands_of(profile)
     workspace['standing'] = class_standing_view(workspace['summary']['gpa'], bands, custom, workspace['policy'])
     workspace['command'] = data.command_centre(workspace, today)
+    workspace['home'] = data.home_view(workspace, today, now)  # UniCommand 2.0 Home: same records, no new reads
     # The Command Centre's trend card: the same chart as the GPA page, from the summary already read.
     workspace['trend_chart'] = charts.semester_chart(workspace['summary'], workspace['policy'].maximum)
     names = dict(forms.AI_TOOL_CHOICES)
@@ -148,16 +150,57 @@ def course_list(request, identity):
 
 
 @protected()
+def course_detail(request, identity, identifier):
+    """UniCommand 2.0 course page: the course with its progress, materials by week, study topics,
+    assignments and the student's own notes. Read-only except the notes form."""
+    return _course_page(request, identity, identifier)
+
+
+def _course_page(request, identity, identifier, notes_form=None, status=200):
+    course, assignments, materials, topics = queries.course_page(identity, identifier)
+    weeks = {}
+    for material in materials:
+        weeks.setdefault(material.week, []).append(material)
+    done = sum(1 for item in assignments if item.completed)
+    topics_done = sum(1 for topic in topics if topic.done)
+    plans = {}
+    for topic in topics:
+        plans.setdefault(topic.plan, []).append(topic)
+    form = notes_form or forms.CourseNotesForm(initial={'notes': course.notes, 'version': course.record_version})
+    return render(request, 'student_web/course.html', {
+        'course': course, 'assignments': assignments, 'today': timezone.localdate(),
+        'weeks': [{'week': week, 'items': items} for week, items in weeks.items()],
+        'plans': [{'plan': plan, 'topics': items} for plan, items in plans.items()],
+        'progress': {'done': done, 'total': len(assignments), 'topics_done': topics_done, 'topics': len(topics)},
+        'notes_form': form}, status=status)
+
+
+@protected(('POST',))
+def course_notes(request, identity, identifier):
+    """Save the notes on a course page; refused when the course changed in another tab."""
+    form = forms.CourseNotesForm(request.POST)
+    if not form.is_valid():
+        return _course_page(request, identity, identifier, notes_form=form, status=400)
+    try:
+        services.courses.update(identity, identifier, version=form.cleaned_data['version'], notes=form.cleaned_data['notes'])
+    except services.RecordConflict:
+        form.add_error(None, 'This course changed in another tab. Reload the page, then save your notes again.')
+        return _course_page(request, identity, identifier, notes_form=form, status=409)
+    messages.success(request, 'Notes saved.')
+    return redirect('student_web:course', identifier)
+
+
+@protected()
 def assignment_list(request, identity):
     selector = forms.AssignmentFilter(request.GET)
     if not selector.is_valid():
-        return render(request, 'student_web/assignments.html', {'filter': selector}, status=400)
+        return render(request, 'student_web/assignments.html', {'filter': selector, 'planner_tab': 'assignments'}, status=400)
     today = timezone.localdate()
     page = queries.page(identity, 'assignment', number=selector.cleaned_data['page'] or 1,
                         status=selector.cleaned_data['status'] or 'all', sort=selector.cleaned_data['sort'] or 'due',
                         today=today, search=selector.cleaned_data['q'])
     return render(request, 'student_web/assignments.html', {**page_context(page, request.GET), 'filter': selector,
-                  'today': today})
+                  'today': today, 'planner_tab': 'assignments'})
 
 
 KINDS = {
@@ -282,14 +325,39 @@ def material_list(request, identity):
     storage = services.materials.storage(identity)
     rows = [{'material': item, 'course': courses.get(item.course_id), 'stored': item.pk in storage['ids']}
             for item in services.materials.list(identity)]
-    return render(request, 'student_web/materials.html', {'rows': rows, 'storage': storage})
+    return render(request, 'student_web/materials.html', {'rows': rows, 'storage': storage, 'study_tab': 'materials'})
+
+
+@protected()
+def study_centre(request, identity):
+    """The Study centre (UniCommand 2.0, "help me learn"): study tools, the revision schedule for the next seven
+    days, exams ahead and progress (streak, topics done, AI use today, mistake bank). It only reads."""
+    today = timezone.localdate()
+    hub = queries.study_hub(identity, today)
+    plans = hub['plans']
+    topics_total, topics_done = sum(p.topic_count for p in plans), sum(p.done_count for p in plans)
+    panel = hub['panel']
+    names = dict(forms.AI_TOOL_CHOICES)
+    for item in panel['recent']:
+        item['tool_name'] = names.get(item['tool'], item['tool'])
+    return render(request, 'student_web/study.html', {
+        'study_tab': 'overview', 'today': today, 'streak': data.study_streak(hub['days'], today),
+        'plans': plans, 'topics_total': topics_total, 'topics_done': topics_done,
+        'topics_percent': round(100 * topics_done / topics_total) if topics_total else 0,
+        'behind': hub['behind'], 'topics': hub['topics'], 'more_topics': hub['more_topics'],
+        'materials': hub['materials'], 'more_materials': hub['more_materials'], 'mistakes': hub['mistakes'],
+        'recent': panel['recent'], 'used_today': panel['used_today'], 'daily_limit': panel['daily_limit'],
+        'tools': [{'key': key, 'label': label, 'count': hub['per_tool'].get(key, 0), 'about': about}
+                  for key, label, about in (('quiz', 'Quiz', 'Test yourself with questions from your notes.'),
+                                            ('flashcards', 'Flashcards', 'Turn a file into cards to revise.'),
+                                            ('summary', 'Summary', 'The key points of a file, short.'))]})
 
 
 @protected()
 def study_plans(request, identity):
     """All study plans, soonest exam first, with progress."""
     return render(request, 'student_web/study_plans.html', {'plans': queries.study_plans(identity),
-                  'today': timezone.localdate()})
+                  'today': timezone.localdate(), 'planner_tab': 'plans'})
 
 
 @protected(('GET', 'POST'))
@@ -410,14 +478,34 @@ def timetable(request, identity):
     days, clashes = data.timetable_days(classes)
     return render(request, 'student_web/timetable.html', {'days': days, 'clashes': clashes,
                   'today': today.weekday(), 'has_classes': any(day['classes'] for day in days),
-                  'view': view, 'selected_day': selected, 'week': data.week_view(days, today, selected, topics)})
+                  'view': view, 'selected_day': selected, 'week': data.week_view(days, today, selected, topics),
+                  'planner_tab': 'timetable'})
+
+
+@protected()
+def timetable_month(request, identity):
+    """The planner's month view (UniCommand 2.0): deadlines and study topics on a calendar; ?month=YYYY-MM."""
+    today = timezone.localdate()
+    first = month_planner.month_of(request.GET.get('month', ''), today)
+    if first is None or set(request.GET) - {'month'}:
+        return error_page(request, 'Month not found', 'Choose a month with the arrows on the month_planner.', 400)
+    start, end = month_planner.bounds(first)
+    assignments, topics, more = queries.planner_month(identity, start, end)
+    previous, following = month_planner.shift(first, -1), month_planner.shift(first, 1)
+    return render(request, 'student_web/timetable_month.html', {
+        'planner_tab': 'month', 'month': first, 'weekdays': month_planner.WEEKDAY_NAMES,
+        'weeks': month_planner.month_grid(first, today, assignments, topics), 'more': more,
+        'summary': month_planner.month_summary([a for a in assignments if a.due_date.month == first.month],
+                                         [t for t in topics if t.planned_date.month == first.month], today),
+        'previous': previous.strftime('%Y-%m') if previous else '', 'following': following.strftime('%Y-%m') if following else '',
+        'this_month': first.year == today.year and first.month == today.month})
 
 
 @protected()
 def material_search(request, identity):
     """Find words in all of the student's own study files (their saved text)."""
     form = forms.MaterialSearchForm(request.GET if request.GET else None)
-    context = {'form': form, 'results': None}
+    context = {'form': form, 'results': None, 'study_tab': 'search'}
     if not request.GET:
         return render(request, 'student_web/material_search.html', context)
     if not form.is_valid():
@@ -448,7 +536,10 @@ def material_upload(request, identity):
                           f'Choose a PDF or TXT file no larger than {describe_size(forms.upload_cap())}.', 413)
     courses = queries.options(identity, 'course')
     bound = (request.POST, request.FILES) if request.method == 'POST' else ()
-    form = forms.MaterialUploadForm(*bound, courses=courses)
+    # "Add material" on a course page chooses that course (only one of the student's own courses).
+    chosen = request.GET.get('course', '') if request.method == 'GET' else ''
+    initial = {'course_id': chosen} if chosen in {str(c.pk) for c in courses} else {}
+    form = forms.MaterialUploadForm(*bound, courses=courses, initial=initial)
     status = 200
     if request.method == 'POST':
         if form.is_valid():
@@ -456,7 +547,7 @@ def material_upload(request, identity):
                 material = services.materials.create_with_file(
                     identity, title=form.cleaned_data['title'], course_id=form.cleaned_data['course_id'],
                     original_filename=form.file_facts['original_filename'],
-                    file_type=form.file_facts['file_type'], content=form.file_content)
+                    file_type=form.file_facts['file_type'], content=form.file_content, week=form.cleaned_data['week'])
             except services.StorageQuotaExceeded:
                 form.add_error('file', 'Your study material storage is full (50 files or 200 MiB). '
                                        'Delete materials you no longer need to make room.')
@@ -503,13 +594,53 @@ def assignment_status(request, identity, identifier):
     except services.RecordConflict:
         return error_page(request, 'Assignment changed', 'Another tab updated this assignment. Reload the list before changing its status.', 409)
     messages.success(request, 'Assignment status updated.')
-    return redirect('student_web:assignment-list')
+    # "Mark as done" on Home sends back=home, so the student lands back on Home (a fixed name, never a URL).
+    return redirect('student_web:dashboard' if form.cleaned_data['back'] == 'home' else 'student_web:assignment-list')
 
 
 @protected()
 def overview(request, identity):
+    """Results · Statement of result: one semester's saved grades as a statement, with the GPA history,
+    a "What if" card that only sends picks to the What-if simulator, and where the CGPA stands. Read-only."""
     workspace = data.standing(identity)
-    return render(request, 'student_web/overview.html', {**workspace, **standing_context(workspace)})
+    context = statement_context(workspace, request.GET.get('semester', ''))
+    if context is None:
+        return error_page(request, 'Semester not found', 'Choose one of your semesters on the Results page.', 400)
+    return render(request, 'student_web/overview.html', context)
+
+
+def statement_context(workspace, selected=''):
+    """Everything the Statement of result page shows, or None when `selected` is not one of the student's
+    semesters. Built only from saved grades; the "What if" form is sent to the What-if simulator."""
+    context = {**workspace, **standing_context(workspace)}
+    statement = results.statement(workspace, context['breakdown'], selected)
+    if statement is None:
+        return None
+    shown = statement['semester']['semester'] if not statement['empty'] else ''
+    what_if_semester, every_open = results.what_if_courses(workspace, shown)
+    what_if = every_open[:results.WHAT_IF_LIMIT]
+    bands, custom = _bands_of(workspace.get('profile'))
+    policy = workspace.get('policy', LEGACY_POLICY)
+    form = forms.PredictorForm(courses=what_if, policy=policy) if what_if else None
+    return {**context, 'statement': statement, 'bands_custom': custom,
+            'history': results.history_line(workspace['summary'], policy.maximum, bands[0] if bands else None),
+            'what_if': [{'course': c, 'field': form['grade_' + c.pk.hex]} for c in what_if],
+            'what_if_more': max(len(every_open) - results.WHAT_IF_LIMIT, 0),
+            'what_if_semester': what_if_semester, 'what_if_label': workspace['labels'].get(what_if_semester)}
+
+
+@protected()
+def results_calculator(request, identity):
+    """Results · CGPA calculator: the step-by-step working behind the saved CGPA. Read-only."""
+    workspace = data.standing(identity)
+    return render(request, 'student_web/results_calculator.html', {**workspace, **standing_context(workspace)})
+
+
+@protected()
+def results_history(request, identity):
+    """Results · History: each semester's GPA as a chart and a table, in the student's own order. Read-only."""
+    workspace = data.standing(identity)
+    return render(request, 'student_web/results_history.html', {**workspace, **standing_context(workspace)})
 
 
 def class_bands(identity):
@@ -600,6 +731,21 @@ def predictor(request, identity):
                       if form.cleaned_data['grade_' + c.pk.hex]}
             records = [row for row in workspace['records'] if row['code'] in grades]
             result = data.present(predicted_summary(records, grades, policy=workspace['policy']), workspace['labels'])
+            # Results hub: the CGPA if the student got these grades in the courses still ungraded (saved grades
+            # stay as they are). Computed here, on the what-if page, and never saved.
+            picks = {code: grade for code, grade in grades.items()
+                     if any(row['code'] == code and not row['grade'] for row in workspace['records'])}
+            if picks:
+                combined = [{**row, 'grade': picks.get(row['code'], row['grade'])} if not row['grade'] else row
+                            for row in workspace['records']]
+                new_cgpa = academic_summary(combined, policy=workspace['policy'])['gpa']
+                bands, _ = _bands_of(workspace['profile'])
+                result['new_cgpa'] = new_cgpa
+                if bands and new_cgpa is not None:
+                    saved = workspace['summary']['gpa']
+                    result['new_class'] = class_standing(new_cgpa, bands, policy=workspace['policy'])['current']
+                    result['new_class_same'] = saved is not None and result['new_class'] == class_standing(
+                        saved, bands, policy=workspace['policy'])['current']
         else:
             status = 400
     rows, live = [], None
@@ -617,7 +763,7 @@ def predictor(request, identity):
     return render(request, 'student_web/predictor.html', {'form': form, 'filter': selector, 'result': result,
                   'note': note, 'available': available, 'scale': workspace['scale'], 'rows': rows, 'live': live,
                   'tabs': semester_tabs(workspace['semesters'], selected),
-                  'saved_cgpa': workspace['summary']['gpa']}, status=status)
+                  'saved_cgpa': workspace['summary']['gpa'], 'results_tab': 'predictor'}, status=status)
 
 
 @protected(('GET', 'POST'))

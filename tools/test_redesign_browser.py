@@ -38,7 +38,7 @@ def served(html):
 def standing_html():
     sys.path.insert(0, str(ROOT / 'server'))
     from student_web.data import workspace
-    from student_web.views import standing_context
+    from student_web.views import statement_context
     semesters = [NS(pk=uuid.UUID(int=i), label=label, display_order=i)
                  for i, label in enumerate(['Synthetic one', 'Synthetic two', 'Synthetic three'], 1)]
     grades = [['A', 'B', 'C'], ['B', 'A', None], ['A', 'A', 'B']]
@@ -53,7 +53,7 @@ def standing_html():
         context = foundation.navigation(request)
     data = workspace(semesters, courses)
     context.update(request=request, csrf_token='synthetic-token', messages=[], **data)
-    context.update(standing_context(data))
+    context.update(statement_context(data))  # UniCommand 2.0: the Statement of result page
     return render_to_string('student_web/overview.html', context)
 
 
@@ -374,7 +374,11 @@ class RedesignBrowserTests(unittest.TestCase):
                 with self.subTest(scheme=scheme, page=name):
                     page = self.page(name, motion='reduce', scheme=scheme)
                     self.assert_scheme(page, scheme)
-                    links = page.locator('main a:not(.skip-link, .dashboard-attention), .public-nav a')
+                    # Home's card links are plain text links in the approved UniCommand 2.0 mockup
+                    # ("Results →"); they are checked for contrast below instead of the pill shape.
+                    for link in page.locator('.home a:not(.button)').all():
+                        self.assertGreaterEqual(contrast(foundation.FoundationBrowserTests.painted_colors(self, link)), 4.5, link.inner_text())
+                    links = page.locator('main a:not(.skip-link, .dashboard-attention, .home a), .public-nav a')
                     self.assertGreater(links.count(), 0)
                     for index in range(links.count()):
                         link = links.nth(index)

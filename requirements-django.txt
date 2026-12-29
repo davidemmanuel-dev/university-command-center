@@ -1,6 +1,6 @@
 # Separate foundation runtime; the existing CLI and Streamlit requirements stay intact.
 Django==5.2.20
-psycopg[binary]==3.3.8
+psycopg[binary]==3.3.11
 pypdf==7.3.1
 # Public launch: the WSGI server and static files (config.settings.web_production).
 gunicorn==27.0.1

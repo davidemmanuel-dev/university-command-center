@@ -161,7 +161,9 @@ jobs:
 
   frontend-browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    # Usually 3-6 minutes, but installing the browser's Ubuntu packages has taken up to 8 minutes on a
+    # slow package mirror (December 2026), which left too little of a 10-minute limit for the tests.
+    timeout-minutes: 20
     env:
       PYTHONDONTWRITEBYTECODE: '1'
     steps:
